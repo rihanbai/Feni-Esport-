@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FENI ESPORTS</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#05070d" />
+  <link rel="icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #05070d;
+      --card: #0e1322;
+      --card-2: #161e33;
+      --accent: #ff1e38;
+      --accent-glow: rgba(255, 30, 56, 0.42);
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
+      --bkash: #e2136e;
+      --green: #10b981;
+      --red-alert: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1f0714 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 96px;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* ৫ সেকেন্ডের প্রিমিয়াম লোডিং স্ক্রিন */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #2b0716 0%, #05070d 82%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      will-change: opacity, transform;
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #intro-splash.hide {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1.04);
+      pointer-events: none;
+    }
+
+    .splash-sport-stage {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .splash-orbit-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid rgba(251, 191, 36, 0.22);
+      border-top-color: var(--gold);
+      border-bottom-color: var(--accent);
+      animation: orbitSpin 1.8s linear infinite;
+      will-change: transform;
+    }
+
+    .splash-pulse-halo {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      animation: haloPulse 1.6s ease-in-out infinite;
+    }
+
+    .splash-trophy-core {
+      width: 88px;
+      height: 88px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.22), rgba(255, 30, 56, 0.22));
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 36px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      animation: logoFloat 1.5s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .splash-gun-tag {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #12182b, #1d0915);
+      border: 1.5px solid var(--gold);
+      color: #fde68a;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(255, 30, 56, 0.45);
+      animation: gunTagPop 1.3s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes orbitSpin {
+      to { transform: translate3d(0, 0, 0) rotate(360deg); }
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.45; }
+      50% { transform: scale(1.06); opacity: 0.95; }
+    }
+
+    @keyframes logoFloat {
+      from { transform: translate3d(0, 3px, 0) scale(0.97); }
+      to { transform: translate3d(0, -4px, 0) scale(1.03); }
+    }
+
+    @keyframes gunTagPop {
+      from { transform: translate3d(0, 0, 0) scale(0.96); }
+      to { transform: translate3d(0, -2px, 0) scale(1.05); }
+    }
+
+    .loader-bar-track {
+      width: 220px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 16px;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .loader-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--accent), #34d399);
+      border-radius: 999px;
+      transform-origin: left center;
+      animation: splashFiveSecFill 5s linear forwards;
+      will-change: transform;
+    }
+
+    @keyframes splashFiveSecFill {
+      0% { transform: scaleX(0.05); }
+      100% { transform: scaleX(1); }
+    }
+
+    /* ফাস্ট লোডিং ওভারলে */
+    #section-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9800;
+      background: rgba(5, 7, 13, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transform: translate3d(0, 0, 0);
+      will-change: opacity;
+    }
+
+    #section-loader.active {
+      display: flex;
+    }
+
+    .spin-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.14);
+      border-top-color: var(--gold);
+      animation: spin120 0.45s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes spin120 {
+      to { transform: translate3d(0, 0, 0) rotate(360deg); }
+    }
+
+    /* হেডার */
+    header {
+      background: linear-gradient(145deg, #250713, #0d121f 75%);
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 800;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .three-line-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .three-line-btn:active {
+      transform: translate3d(0, 0, 0) scale(0.93);
+    }
+
+    .header-title {
+      text-align: center;
+      flex: 1;
+    }
+
+    .header-brand-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .header-cup-icon {
+      font-size: 19px;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.55));
+    }
+
+    .header-title small {
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .header-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .my-matches-top-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .my-matches-top-btn:active {
+      transform: translate3d(0, 0, 0) scale(0.94);
+    }
+
+    .admin-top-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: var(--card-2);
+      color: var(--gold);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .admin-top-btn:active {
+      transform: translate3d(0, 0, 0) scale(0.94);
+    }
+
+    /* ড্রয়ার */
+    #drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 9500;
+      display: none;
+      transform: translate3d(0, 0, 0);
+    }
+
+    #drawer-backdrop.active {
+      display: block;
+    }
+
+    #drawer-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 265px;
+      max-width: 82vw;
+      background: #0c1120;
+      border-right: 1px solid rgba(251, 191, 36, 0.3);
+      z-index: 9510;
+      padding: 16px 14px;
+      transform: translate3d(-100%, 0, 0);
+      will-change: transform;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #drawer-panel.open {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .drawer-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .drawer-btn:active {
+      transform: translate3d(0, 0, 0) scale(0.98);
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+      transform: translate3d(0, 0, 0);
+    }
+
+    section {
+      transform: translate3d(0, 0, 0);
+      will-change: opacity, transform;
+      animation: pageSmooth120 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pageSmooth120 {
+      from {
+        opacity: 0.45;
+        transform: translate3d(0, 6px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 20px;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 18.5px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .rule-box {
+      background: var(--card-2);
+      border-left: 4px solid var(--gold);
+      border-radius: 13px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #f8fafc;
+    }
+
+    .room-box-card {
+      background: var(--card-2);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 15px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .room-copy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #060912;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .live-room-val {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+      word-break: break-all;
+    }
+
+    .copy-small-btn {
+      background: var(--gold);
+      color: #080b12;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .copy-small-btn:active {
+      transform: translate3d(0, 0, 0) scale(0.93);
+    }
+
+    .spaced-boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .choice-square-box {
+      background: var(--card-2);
+      border: 1.5px solid rgba(251, 191, 36, 0.32);
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transform: translate3d(0, 0, 0);
+      will-change: transform, border-color;
+      transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .choice-square-box:active {
+      transform: translate3d(0, 0, 0) scale(0.96);
+      border-color: var(--gold);
+    }
+
+    .choice-box-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .choice-box-meta {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      margin-top: 7px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .free-badge-text {
+      color: #34d399;
+      font-weight: 900;
+    }
+
+    .prize-pool-box {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.14), rgba(22, 30, 51, 0.96));
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-radius: 15px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .prize-pool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .prize-pool-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .per-kill-pill {
+      background: rgba(255, 30, 56, 0.22);
+      border: 1px solid rgba(255, 30, 56, 0.5);
+      color: #fecaca;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .prize-ranks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .rank-item-tile {
+      background: rgba(6, 9, 18, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .rank-item-tile span {
+      display: block;
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .rank-item-tile strong {
+      display: block;
+      color: #34d399;
+      font-size: 14px;
+      margin-top: 3px;
+    }
+
+    .free-custom-card {
+      background: linear-gradient(150deg, rgba(16, 185, 129, 0.15), rgba(22, 30, 51, 0.98));
+      border: 1.5px solid rgba(52, 211, 153, 0.5);
+      border-radius: 15px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .free-custom-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .free-custom-head strong {
+      font-size: 16px;
+      color: #6ee7b7;
+      font-weight: 900;
+    }
+
+    .free-custom-pill {
+      background: rgba(16, 185, 129, 0.24);
+      color: #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .custom-perk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .custom-perk-box {
+      background: rgba(6, 9, 18, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 10px;
+    }
+
+    .custom-perk-box span {
+      display: block;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .custom-perk-box strong {
+      display: block;
+      font-size: 14px;
+      color: var(--gold);
+      margin-top: 3px;
+    }
+
+    .matches-found-banner {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 13px;
+      padding: 11px 14px;
+      margin-bottom: 18px;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gold);
+      text-align: center;
+    }
+
+    .premium-match-card {
+      background: linear-gradient(160deg, #161e34, #0d1324 85%);
+      border: 1.5px solid rgba(251, 191, 36, 0.34);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.12s ease;
+    }
+
+    .premium-match-card:active {
+      transform: translate3d(0, 0, 0) scale(0.98);
+      border-color: var(--gold);
+    }
+
+    .pm-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pm-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pm-step-badge {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .pm-match-name {
+      font-size: 17.5px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .pm-prize-pill {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pm-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pm-info-cell {
+      background: rgba(6, 9, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .pm-info-cell span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .pm-info-cell strong {
+      display: block;
+      font-size: 14.5px;
+      color: #f8fafc;
+      margin-top: 3px;
+    }
+
+    .pm-footer-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    .pm-join-hint {
+      color: #34d399;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .gorgeous-my-card {
+      background: linear-gradient(155deg, rgba(251, 191, 36, 0.12), rgba(16, 23, 42, 0.96) 45%, rgba(11, 16, 30, 0.98));
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+
+    .gorgeous-my-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.18);
+    }
+
+    .gorgeous-my-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .gorgeous-status-badge {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .gorgeous-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .gorgeous-detail-box {
+      background: rgba(6, 9, 18, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .gorgeous-detail-box span {
+      display: block;
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .gorgeous-detail-box strong {
+      display: block;
+      font-size: 14px;
+      color: #f8fafc;
+      margin-top: 3px;
+    }
+
+    .my-match-countdown-strip {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    .bkash-highlight-box {
+      background: linear-gradient(145deg, rgba(226, 19, 110, 0.2), rgba(22, 30, 51, 0.96));
+      border: 1.5px solid var(--bkash);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+
+    .bkash-tag {
+      display: inline-block;
+      background: var(--bkash);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .bkash-copy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #060912;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .bkash-num-highlight {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .copy-btn {
+      background: var(--bkash);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .copy-btn:active {
+      transform: translate3d(0, 0, 0) scale(0.93);
+    }
+
+    .four-box-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .compact-field label {
+      display: block;
+      font-size: 13px;
+      color: #e2e8f0;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #ffffff;
+      font-size: 14.5px;
+    }
+
+    input.trx-error, select.trx-error {
+      border: 2px solid var(--red-alert) !important;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .trx-alert-msg {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid var(--red-alert);
+      color: #fecaca;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .trx-alert-msg.show {
+      display: block;
+    }
+
+    .ss-box {
+      margin-top: 12px;
+      background: var(--card-2);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      border-radius: 12px;
+      padding: 11px;
+    }
+
+    .ss-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .plus-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #080b12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .ss-preview {
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 9px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    .btn-join {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 16.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .btn-join:active {
+      transform: translate3d(0, 0, 0) scale(0.97);
+    }
+
+    .btn-gold {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #080b12;
+      font-size: 15.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .btn-gold:active {
+      transform: translate3d(0, 0, 0) scale(0.97);
+    }
+
+    .btn-danger {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .btn-danger:active {
+      transform: translate3d(0, 0, 0) scale(0.97);
+    }
+
+    .contact-link-card {
+      display: block;
+      text-decoration: none;
+      background: var(--card-2);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+      color: #f8fafc;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .contact-link-card:active {
+      transform: translate3d(0, 0, 0) scale(0.98);
+    }
+
+    .contact-link-card strong {
+      display: block;
+      color: var(--gold);
+      font-size: 15.5px;
+    }
+
+    .contact-link-card span {
+      display: block;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      margin-top: 5px;
+    }
+
+    .profile-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .profile-circle {
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      border: 3px solid var(--bronze);
+      background: var(--card-2);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      cursor: pointer;
+    }
+
+    .profile-circle.tier-silver {
+      border: 3.5px solid var(--silver);
+      box-shadow: 0 0 16px rgba(203, 213, 225, 0.35);
+    }
+
+    .profile-circle.tier-gold {
+      border: 4px solid var(--gold);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.65);
+    }
+
+    .profile-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-top-name {
+      margin-top: 10px;
+      font-size: 19px;
+      font-weight: 900;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .badge-pill-box {
+      margin-top: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .badge-bronze {
+      background: rgba(217, 119, 6, 0.22);
+      color: #fbbf24;
+      border: 1px solid rgba(217, 119, 6, 0.5);
+    }
+
+    .badge-silver {
+      background: rgba(203, 213, 225, 0.22);
+      color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+    }
+
+    .badge-gold {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(245, 158, 11, 0.18));
+      color: #fde047;
+      border: 1.5px solid var(--gold);
+    }
+
+    .profile-set-btn {
+      margin-top: 9px;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .profile-stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .stat-box-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box-item strong {
+      display: block;
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    .stat-box-item span {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    #admin-auth-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9995;
+      background: rgba(5, 7, 13, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      transform: translate3d(0, 0, 0);
+    }
+
+    #admin-auth-modal.active {
+      display: flex;
+    }
+
+    .premium-auth-card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(160deg, #1a0b19, #0d1324 75%);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+      text-align: center;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .premium-lock-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .auth-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .auth-cancel-btn {
+      padding: 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #action-loading-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(5, 7, 13, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transform: translate3d(0, 0, 0);
+    }
+
+    #action-loading-modal.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 335px;
+      background: linear-gradient(160deg, #1a0b19, #0d1324 78%);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72);
+      transform: translate3d(0, 0, 0);
+      will-change: transform, opacity;
+      animation: pageSmooth120 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .premium-crown-badge {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(16, 185, 129, 0.2));
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .success-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 3px solid #10b981;
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+    }
+
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .adm-tab-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .adm-tab-btn.active {
+      background: var(--gold);
+      color: #080b12;
+      border-color: var(--gold);
+    }
+
+    .sub-section-box {
+      background: var(--card-2);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 13px;
+      padding: 13px;
+      margin-top: 12px;
+    }
+
+    .sub-section-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .serial-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+
+    .serial-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .serial-body {
+      margin-top: 8px;
+      line-height: 1.7;
+      color: #e2e8f0;
+    }
+
+    .pill-gold {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pill-bkash {
+      background: rgba(226, 19, 110, 0.22);
+      color: #ff77b2;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .admin-ss-img {
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 140px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .bottom-three-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      background: #090e1a;
+      border-top: 1px solid rgba(251, 191, 36, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+    }
+
+    .three-nav-btn {
+      width: 56px;
+      height: 46px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.1s ease;
+      will-change: transform;
+    }
+
+    .three-nav-btn:active {
+      transform: translate3d(0, 0, 0) scale(0.92);
+    }
+
+    .three-nav-btn.active {
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.16);
+    }
+
+    .footer-credit {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ৫ সেকেন্ডের লোডিং স্ক্রিন -->
+  <div id="intro-splash" onclick="dismissSplashNow()">
+    <div class="splash-sport-stage">
+      <div class="splash-orbit-ring"></div>
+      <div class="splash-pulse-halo"></div>
+      <div class="splash-trophy-core">🛠️</div>
+      <div class="splash-gun-tag">🪓</div>
+    </div>
+    <h2 style="margin: 0; color: var(--gold); font-size: 24px; font-weight: 900;">FENI ESPORTS</h2>
+    <p style="margin: 6px 0 0; color: #e2e8f0; font-size: 13.5px;">Created by tamim Bhuiyan</p>
+    <div class="loader-bar-track">
+      <div class="loader-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- ফাস্ট লোডিং ওভারলে -->
+  <div id="section-loader">
+    <div class="spin-ring"></div>
+  </div>
+
+  <!-- প্রিমিয়াম অ্যাডমিন পাসওয়ার্ড কার্ড -->
+  <div id="admin-auth-modal">
+    <div class="premium-auth-card">
+      <div class="premium-lock-icon">🔐</div>
+      <h3 style="margin:0;color:var(--gold);font-size:18px;font-weight:900;">Admin Access</h3>
+      <p style="margin:6px 0 12px;color:#cbd5e1;font-size:13px;">আপনার পাসওয়ার্ড লিখুন</p>
+      <input type="password" id="admin-pass-input" placeholder="Password লিখুন" onkeydown="if(event.key==='Enter')verifyAdminPass()" />
+      <div id="admin-auth-err" style="display:none;margin-top:8px;color:#fca5a5;font-size:12.5px;font-weight:700;">
+        ⚠️ পাসওয়ার্ড সঠিক নয়!
+      </div>
+      <div class="auth-btn-row">
+        <button type="button" class="auth-cancel-btn" onclick="closeAdminModal()">বাতিল</button>
+        <button type="button" class="btn-gold" style="margin-top:0;" onclick="verifyAdminPass()">প্রবেশ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- জয়েন ও অ্যাডমিন প্রিমিয়াম কনফার্মেশন মোডাল -->
+  <div id="action-loading-modal">
+    <div class="modal-card" id="action-modal-box"></div>
+  </div>
+
+  <!-- ড্রয়ার মেনু -->
+  <div id="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="drawer-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <strong style="color:var(--gold);font-size:16px;">FENI ESPORTS 🏆</strong>
+      <button type="button" class="admin-top-btn" onclick="closeDrawer()">✕</button>
+    </div>
+    <button type="button" class="drawer-btn" onclick="navigateWithLoader('page-home', 'btn-nav-home')">🏠 হোম</button>
+    <button type="button" class="drawer-btn" onclick="navigateWithLoader('page-my-matches', null)">🎮 আমার ম্যাচসমূহ</button>
+    <button type="button" class="drawer-btn" onclick="navigateWithLoader('page-profile', 'btn-nav-profile')">👤 প্রোফাইল</button>
+    <button type="button" class="drawer-btn" onclick="navigateWithLoader('page-contact', 'btn-nav-contact')">📞 যোগাযোগ</button>
+    <button type="button" class="drawer-btn" onclick="openAdminGate()">🛠️ অ্যাডমিন প্যানেল</button>
+  </aside>
+
+  <!-- হেডার -->
+  <header>
+    <div class="header-top">
+      <button type="button" class="three-line-btn" onclick="openDrawer()" title="Menu">☰</button>
+      <div class="header-title">
+        <div class="header-brand-line">
+          <h1>FENI ESPORTS</h1>
+          <span class="header-cup-icon" title="Tournament Cup">🏆</span>
+        </div>
+        <small>Created by tamim Bhuiyan</small>
+      </div>
+      <div class="header-right-actions">
+        <button type="button" class="my-matches-top-btn" onclick="navigateWithLoader('page-my-matches', null)">My Matches</button>
+        <button type="button" class="admin-top-btn" onclick="openAdminGate()">Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- হোম পেজ -->
+    <section id="page-home">
+      <div class="rule-box">
+        • ম্যাচ শুরুর ৫ মিনিট আগে অনলাইন থাকতে হবে।<br />
+        • রুম আইডি ম্যাচ শুরুর ৫ মিনিট আগে দেওয়া হবে।
+      </div>
+
+      <div class="room-box-card">
+        <strong style="color: var(--gold); font-size: 15.5px;">🔑 Room ID & Password</strong>
+        <div class="room-copy-row">
+          <span class="live-room-val" id="home-room-id-text">Room ID: সেট করা হয়নি</span>
+          <button type="button" class="copy-small-btn" onclick="copyRoomValue(event, this, 'roomId')">Copy</button>
+        </div>
+        <div class="room-copy-row">
+          <span class="live-room-val" id="home-room-pass-text">Password: সেট করা হয়নি</span>
+          <button type="button" class="copy-small-btn" onclick="copyRoomValue(event, this, 'roomPass')">Copy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>আপনি কোন ম্যাচ খেলতে চান</h2>
+        <div class="spaced-boxes-grid">
+          <div class="choice-square-box" onclick="openCategoryMatches('BR Rank')">
+            <div class="choice-box-title">BR Rank</div>
+            <div class="choice-box-meta" id="cat-sub-br">0টি ম্যাচ চালু আছে</div>
+          </div>
+
+          <div class="choice-square-box" onclick="openCategoryMatches('CS Rank')">
+            <div class="choice-box-title">CS Rank</div>
+            <div class="choice-box-meta" id="cat-sub-cs">0টি ম্যাচ চালু আছে</div>
+          </div>
+
+          <div class="choice-square-box" onclick="openCategoryMatches('Lone Wolf')">
+            <div class="choice-box-title">Lone Wolf</div>
+            <div class="choice-box-meta" id="cat-sub-lw">0টি ম্যাচ চালু আছে</div>
+          </div>
+
+          <div class="choice-square-box" onclick="openCategoryMatches('Free Custom Match')">
+            <div class="choice-box-title">Free Custom Match</div>
+            <div class="choice-box-meta">
+              <span class="free-badge-text">এন্ট্রি ০ টাকা</span> • জিতলে ১০০ টাকা<br />
+              শুক্রবার রাত ১০টায়
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ক্যাটাগরির ভেতরে ম্যাচ লিস্ট -->
+    <section id="page-category-matches" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 id="cat-page-title" style="margin:0;">BR Rank</h2>
+          <button type="button" class="admin-top-btn" onclick="navigateWithLoader('page-home', 'btn-nav-home')">⬅ Back</button>
+        </div>
+
+        <div class="prize-pool-box hidden" id="br-prize-pool-box">
+          <div class="prize-pool-header">
+            <span class="prize-pool-title">🏆 BR Prize Pool</span>
+            <span class="per-kill-pill" id="br-pp-kill">Per Kill: ১০ টাকা</span>
+          </div>
+          <div class="prize-ranks-grid">
+            <div class="rank-item-tile">
+              <span>Top 1</span>
+              <strong id="br-pp-t1">৫০০ টাকা</strong>
+            </div>
+            <div class="rank-item-tile">
+              <span>Top 2</span>
+              <strong id="br-pp-t2">৩০০ টাকা</strong>
+            </div>
+            <div class="rank-item-tile">
+              <span>Top 3</span>
+              <strong id="br-pp-t3">২০০ টাকা</strong>
+            </div>
+            <div class="rank-item-tile">
+              <span>Top 10</span>
+              <strong id="br-pp-t10">১০০ টাকা</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="free-custom-card hidden" id="free-custom-pool-box">
+          <div class="free-custom-head">
+            <strong>🎯 Free Custom Match Rewards</strong>
+            <span class="free-custom-pill">এন্ট্রি ০ টাকা</span>
+          </div>
+          <div class="custom-perk-grid">
+            <div class="custom-perk-box">
+              <span>Per Kill Bonus</span>
+              <strong id="fc-pp-kill">১০ টাকা</strong>
+            </div>
+            <div class="custom-perk-box">
+              <span>Team Leader Win</span>
+              <strong id="fc-pp-leader">৫০ টাকা</strong>
+            </div>
+            <div class="custom-perk-box">
+              <span>Top 1 (দুই দলের)</span>
+              <strong id="fc-pp-t1">১০০ টাকা</strong>
+            </div>
+            <div class="custom-perk-box">
+              <span>Top 2 (দুই দলের)</span>
+              <strong id="fc-pp-t2">৫০ টাকা</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="matches-found-banner" id="matches-found-header">ম্যাচসমূহ</div>
+        <div id="category-matches-list"></div>
+      </div>
+    </section>
+
+    <!-- আধুনিক, সিম্পল ও গর্জিয়াস My Matches পেজ -->
+    <section id="page-my-matches" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 style="margin:0;">🎮 আমার ম্যাচসমূহ</h2>
+          <button type="button" class="admin-top-btn" onclick="navigateWithLoader('page-home', 'btn-nav-home')">⬅ Back</button>
+        </div>
+        <div id="my-matches-page-list"></div>
+      </div>
+    </section>
+
+    <!-- জয়েন ফর্ম পেজ -->
+    <section id="page-join" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 id="join-form-heading" style="margin:0;">ম্যাচে অংশগ্রহণ</h2>
+          <button type="button" class="admin-top-btn" onclick="navigateWithLoader('page-home', 'btn-nav-home')">⬅ Back</button>
+        </div>
+
+        <div id="selected-match-summary" class="rule-box" style="margin-bottom:12px;"></div>
+
+        <div class="bkash-highlight-box" id="bkash-payment-section">
+          <span class="bkash-tag">bKash Send Money Number</span>
+          <div class="bkash-copy-bar">
+            <span class="bkash-num-highlight">01881926589</span>
+            <button type="button" class="copy-btn" onclick="copyBkashNumber(event, this)">Copy</button>
+          </div>
+        </div>
+
+        <form id="tournament-join-form" onsubmit="handleJoinSubmit(event)">
+          <div class="four-box-grid">
+            <div class="compact-field">
+              <label>Your Name *</label>
+              <input type="text" id="f-player-name" placeholder="Name" required />
+            </div>
+            <div class="compact-field">
+              <label>Game Name *</label>
+              <input type="text" id="f-game-name" placeholder="IGN" required />
+            </div>
+            <div class="compact-field">
+              <label>UID *</label>
+              <input type="text" id="f-uid" placeholder="Free Fire UID" required />
+            </div>
+            <div class="compact-field">
+              <label id="f-phone-label">bKash Number *</label>
+              <input type="tel" id="f-bkash" placeholder="01XXXXXXXXX" required />
+            </div>
+          </div>
+
+          <div class="four-box-grid" id="paid-fields-row" style="margin-top:10px;">
+            <div class="compact-field">
+              <label>Amount Sent *</label>
+              <select id="f-amount">
+                <option value="০ টাকা">০ টাকা</option>
+                <option value="৩ টাকা">৩ টাকা</option>
+                <option value="৫ টাকা">৫ টাকা</option>
+                <option value="১০ টাকা">১০ টাকা</option>
+                <option value="২০ টাকা">২০ টাকা</option>
+                <option value="৫০ টাকা">৫০ টাকা</option>
+                <option value="১০০ টাকা">১০০ টাকা</option>
+                <option value="১,০০০ টাকা">১,০০০ টাকা</option>
+                <option value="৫,০০০ টাকা">৫,০০০ টাকা</option>
+              </select>
+            </div>
+            <div class="compact-field">
+              <label>Transaction ID (TrxID) *</label>
+              <input type="text" id="f-trxid" placeholder="e.g. 9K7A2B1C3D" oninput="checkTrxLive()" />
+            </div>
+          </div>
+
+          <div id="trx-error-box" class="trx-alert-msg">
+            ⚠️ সঠিক TrxID দিন (৮ থেকে ১২ অক্ষরের ইংরেজি/সংখ্যা)।
+          </div>
+
+          <div class="ss-box" id="ss-upload-section">
+            <label for="f-ss" class="ss-label" style="margin:0;">
+              <span class="plus-circle">+</span>
+              <span>Upload Payment Screenshot</span>
+            </label>
+            <input type="file" id="f-ss" accept="image/*" class="hidden" onchange="onScreenshotPicked(event)" />
+            <img id="f-ss-preview" class="ss-preview" alt="Payment Screenshot" />
+          </div>
+
+          <button type="submit" class="btn-join">JOIN</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- প্রোফাইল পেজ -->
+    <section id="page-profile" class="hidden">
+      <div class="card">
+        <h2>👤 প্রোফাইল</h2>
+        <div class="profile-wrap">
+          <div class="profile-circle" id="prof-avatar-ring" onclick="document.getElementById('prof-img-file').click()">
+            <span id="prof-default-icon">👤</span>
+            <img id="prof-img-tag" class="hidden" alt="Profile Photo" />
+          </div>
+          <div class="profile-top-name" id="prof-display-name">প্লেয়ার</div>
+          <div id="prof-tier-badge" class="badge-pill-box badge-bronze">Bronze Badge</div>
+          <input type="file" id="prof-img-file" accept="image/*" class="hidden" onchange="onProfilePhotoPicked(event)" />
+          <button type="button" class="profile-set-btn" onclick="document.getElementById('prof-img-file').click()">
+            ছবি পরিবর্তন করুন
+          </button>
+        </div>
+
+        <div class="profile-stats-row">
+          <div class="stat-box-item">
+            <strong id="prof-total-matches">0</strong>
+            <span>সর্বমোট ম্যাচ</span>
+          </div>
+          <div class="stat-box-item">
+            <strong id="prof-next-goal">5 ম্যাচ</strong>
+            <span>Silver / Gold ব্যাজ</span>
+          </div>
+        </div>
+
+        <div class="compact-field">
+          <label>আপনার নাম সেট করুন</label>
+          <input type="text" id="prof-name-input" placeholder="নাম লিখুন" />
+        </div>
+        <button type="button" class="btn-gold" onclick="saveProfileName()">নাম সেভ করুন</button>
+        <div id="prof-saved-note" style="margin-top:8px;font-size:13px;color:#34d399;font-weight:700;"></div>
+      </div>
+    </section>
+
+    <!-- যোগাযোগ পেজ -->
+    <section id="page-contact" class="hidden">
+      <div class="card">
+        <h2>📞 যোগাযোগ ও গ্রুপ</h2>
+        <a class="contact-link-card" href="https://chat.whatsapp.com/K83WuouMyNl9CD1gDEdeqG" target="_blank" rel="noopener noreferrer">
+          <strong>📢 তথ্য পেতে এই গ্রুপে যোগ করুন</strong>
+          <span>টুর্নামেন্টের সব তথ্য ও মেসেজিং গ্রুপে যোগ দিন</span>
+        </a>
+        <a class="contact-link-card" href="https://wa.me/8801881926589" target="_blank" rel="noopener noreferrer">
+          <strong>💬 যোগাযোগ (WhatsApp)</strong>
+          <span>সরাসরি যোগাযোগ করুন: 01881926589</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- অ্যাডমিন প্যানেল -->
+    <section id="page-admin" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h2 style="margin:0;">Admin Panel</h2>
+          <button type="button" class="admin-top-btn" onclick="navigateWithLoader('page-home', 'btn-nav-home')">⬅ Back</button>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" class="adm-tab-btn active" id="tab-adm-set" onclick="switchAdminTab('set', this)">Create Match</button>
+          <button type="button" class="adm-tab-btn" id="tab-adm-join" onclick="switchAdminTab('join', this)">Join List</button>
+          <button type="button" class="adm-tab-btn" id="tab-adm-bkash" onclick="switchAdminTab('bkash', this)">bKash List</button>
+        </div>
+
+        <div id="adm-pane-set">
+          <div class="four-box-grid">
+            <div class="compact-field">
+              <label>Room ID</label>
+              <input type="text" id="adm-room-id" placeholder="Room ID লিখুন" />
+            </div>
+            <div class="compact-field">
+              <label>Password</label>
+              <input type="text" id="adm-room-pass" placeholder="Password লিখুন" />
+            </div>
+          </div>
+
+          <div class="four-box-grid" style="margin-top:8px;">
+            <div class="compact-field">
+              <label>Category</label>
+              <select id="adm-new-cat" onchange="syncAdminCategoryPrizeInputs()">
+                <option value="BR Rank">BR Rank</option>
+                <option value="CS Rank">CS Rank</option>
+                <option value="Lone Wolf">Lone Wolf</option>
+                <option value="Free Custom Match">Free Custom Match</option>
+              </select>
+            </div>
+            <div class="compact-field">
+              <label>Format / Mode</label>
+              <select id="adm-new-mode">
+                <option value="BR Rank">BR Rank</option>
+                <option value="CS Rank (4 vs 4)">CS Rank (4 vs 4)</option>
+                <option value="Lone Wolf (2 vs 2)">Lone Wolf (2 vs 2)</option>
+                <option value="Lone Wolf (1 vs 1)">Lone Wolf (1 vs 1)</option>
+                <option value="Free Custom Match (Friday 10 PM)">Free Custom Match (Friday 10 PM)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-section-box" id="adm-br-pool-box">
+            <div class="sub-section-title">🏆 BR Rank Prize Pool & Per Kill</div>
+            <div class="four-box-grid">
+              <div class="compact-field">
+                <label>Per Kill Bonus</label>
+                <input type="text" id="adm-br-kill" placeholder="e.g. ১০ টাকা" />
+              </div>
+              <div class="compact-field">
+                <label>Top 1 Prize</label>
+                <input type="text" id="adm-br-t1" placeholder="e.g. ৫০০ টাকা" />
+              </div>
+              <div class="compact-field">
+                <label>Top 2 Prize</label>
+                <input type="text" id="adm-br-t2" placeholder="e.g. ৩০০ টাকা" />
+              </div>
+              <div class="compact-field">
+                <label>Top 3 Prize</label>
+                <input type="text" id="adm-br-t3" placeholder="e.g. ২০০ টাকা" />
+              </div>
+            </div>
+            <div class="compact-field" style="margin-top:8px;">
+              <label>Top 10 Prize</label>
+              <input type="text" id="adm-br-t10" placeholder="e.g. ১০০ টাকা" />
+            </div>
+          </div>
+
+          <div class="sub-section-box hidden" id="adm-fc-pool-box">
+            <div class="sub-section-title">🎯 Free Custom Match Rewards</div>
+            <div class="four-box-grid">
+              <div class="compact-field">
+                <label>Per Kill = টাকা</label>
+                <input type="text" id="adm-fc-kill" placeholder="e.g. ১০ টাকা" />
+              </div>
+              <div class="compact-field">
+                <label>Team Leader Win</label>
+                <input type="text" id="adm-fc-leader" placeholder="e.g. ৫০ টাকা" />
+              </div>
+              <div class="compact-field">
+                <label>Top 1 (দুই দল)</label>
+                <input type="text" id="adm-fc-t1" placeholder="e.g. ১০০ টাকা" />
+              </div>
+              <div class="compact-field">
+                <label>Top 2 (দুই দল)</label>
+                <input type="text" id="adm-fc-t2" placeholder="e.g. ৫০ টাকা" />
+              </div>
+            </div>
+          </div>
+
+          <div class="four-box-grid" style="margin-top:8px;">
+            <div class="compact-field">
+              <label>Number of Matches</label>
+              <input type="number" id="adm-match-qty" value="3" min="1" max="20" />
+            </div>
+            <div class="compact-field">
+              <label>Match #1 Time</label>
+              <input type="datetime-local" id="adm-match-time" />
+            </div>
+          </div>
+
+          <div class="four-box-grid" style="margin-top:8px;">
+            <div class="compact-field">
+              <label>Custom Times (mins: 30,20,60)</label>
+              <input type="text" id="adm-custom-mins" placeholder="e.g. 30,20,60" />
+            </div>
+            <div class="compact-field">
+              <label>Gap if blank (mins)</label>
+              <input type="number" id="adm-gap-min" value="30" min="5" />
+            </div>
+          </div>
+
+          <div class="four-box-grid" style="margin-top:8px;">
+            <div class="compact-field">
+              <label>Entry Fee (০৳ – 5000৳)</label>
+              <select id="adm-entry-select">
+                <option value="০ টাকা">০ টাকা (Free)</option>
+                <option value="৩ টাকা">৩ টাকা</option>
+                <option value="৫ টাকা">৫ টাকা</option>
+                <option value="১০ টাকা">১০ টাকা</option>
+                <option value="২০ টাকা" selected>২০ টাকা</option>
+                <option value="৫০ টাকা">৫০ টাকা</option>
+                <option value="১০০ টাকা">১০০ টাকা</option>
+                <option value="১,০০০ টাকা">১,০০০ টাকা</option>
+                <option value="৫,০০০ টাকা">৫,০০০ টাকা</option>
+              </select>
+            </div>
+            <div class="compact-field">
+              <label>Card Badge Prize (৩৳ – 5000৳)</label>
+              <select id="adm-prize-select">
+                <option value="জিতলে ৩ টাকা">জিতলে ৩ টাকা</option>
+                <option value="জিতলে ৫ টাকা">জিতলে ৫ টাকা</option>
+                <option value="জিতলে ১০ টাকা">জিতলে ১০ টাকা</option>
+                <option value="জিতলে ২০ টাকা">জিতলে ২০ টাকা</option>
+                <option value="জিতলে ৫০ টাকা">জিতলে ৫০ টাকা</option>
+                <option value="জিতলে ১০০ টাকা" selected>জিতলে ১০০ টাকা</option>
+                <option value="জিতলে ১,০০০ টাকা">জিতলে ১,০০০ টাকা</option>
+                <option value="জিতলে ৫,০০০ টাকা">জিতলে ৫,০০০ টাকা</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="btn-gold" onclick="addBatchMatches()">Save & Add Matches</button>
+          <button type="button" class="btn-danger" onclick="clearAllMatchesAndJoins()">Reset All Matches & Joins</button>
+        </div>
+
+        <div id="adm-pane-join" class="hidden">
+          <div id="admin-join-serial-list"></div>
+        </div>
+
+        <div id="adm-pane-bkash" class="hidden">
+          <div id="admin-bkash-serial-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-credit">Created by tamim Bhuiyan</div>
+  </div>
+
+  <!-- ১ম: Home, ২য়: Profile, ৩য়: Contact -->
+  <nav class="bottom-three-bar">
+    <button type="button" class="three-nav-btn active" id="btn-nav-home" onclick="navigateWithLoader('page-home', this)" title="Home">🏠</button>
+    <button type="button" class="three-nav-btn" id="btn-nav-profile" onclick="navigateWithLoader('page-profile', this)" title="Profile">👤</button>
+    <button type="button" class="three-nav-btn" id="btn-nav-contact" onclick="navigateWithLoader('page-contact', this)" title="Contact">📞</button>
+  </nav>
+
+  <script>
+    const BKASH_NUMBER = "01881926589";
+    const BANGLA_ORDINALS = [
+      "প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ", "পঞ্চম",
+      "ষষ্ঠ", "সপ্তম", "অষ্টম", "নবম", "দশম",
+      "একাদশ", "দ্বাদশ", "ত্রয়োদশ", "চতুর্দশ", "পঞ্চদশ",
+      "ষোড়শ", "সপ্তাদশ", "অষ্টাদশ", "ঊনবিংশ", "বিংশ"
+    ];
+
+    function getBanglaMatchLabel(index) {
+      return (BANGLA_ORDINALS[index] || `${index + 1} নম্বর`) + " ম্যাচ";
+    }
+
+    function safeLoadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function copyTextReliable(text, onDone) {
+      const value = String(text ?? "");
+      if (!value) {
+        if (onDone) onDone(false);
+        return;
+      }
+
+      const fallbackExecCopy = () => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = value;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.left = "0";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, value.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (onDone) onDone(Boolean(ok));
+        } catch (err) {
+          if (onDone) onDone(false);
+        }
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(value).then(
+          () => {
+            if (onDone) onDone(true);
+          },
+          () => fallbackExecCopy()
+        );
+      } else {
+        fallbackExecCopy();
+      }
+    }
+
+    let splashDismissed = false;
+    function dismissSplashNow() {
+      if (splashDismissed) return;
+      splashDismissed = true;
+      const sp = document.getElementById("intro-splash");
+      if (!sp) return;
+      sp.classList.add("hide");
+      setTimeout(() => sp.classList.add("hidden"), 360);
+    }
+
+    function getMaxByCategory(cat) {
+      if (cat === "CS Rank") return 8;
+      if (cat === "Lone Wolf") return 4;
+      return 50;
+    }
+
+    function toLocalInputStr(ms) {
+      const d = new Date(ms);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+
+    function getNextFridayTenPmIso() {
+      const now = new Date();
+      const target = new Date(now);
+      const day = now.getDay();
+      const daysUntilFriday = (5 - day + 7) % 7;
+      target.setDate(now.getDate() + daysUntilFriday);
+      target.setHours(22, 0, 0, 0);
+      if (target.getTime() <= now.getTime()) {
+        target.setDate(target.getDate() + 7);
+      }
+      return toLocalInputStr(target.getTime());
+    }
+
+    let activeCategory = "BR Rank";
+    let selectedMatchId = null;
+    let pickedScreenshot = "";
+    let joinList = safeLoadJson("feni_es_joins_v12", []);
+    let profileData = safeLoadJson("feni_es_prof_v12", { name: "", photo: "" });
+    let roomCfg = safeLoadJson("feni_es_room_v12", { roomId: "", roomPass: "" });
+    let brPool = safeLoadJson("feni_es_brp_v12", {
+      perKill: "১০ টাকা",
+      top1: "৫০০ টাকা",
+      top2: "৩০০ টাকা",
+      top3: "২০০ টাকা",
+      top10: "১০০ টাকা"
+    });
+    let freeCustomPool = safeLoadJson("feni_es_fcp_v12", {
+      perKill: "১০ টাকা",
+      leaderWin: "৫০ টাকা",
+      top1: "১০০ টাকা",
+      top2: "৫০ টাকা"
+    });
+
+    let matchesList = safeLoadJson("feni_es_matches_v12", [
+      { id: "br-1", category: "BR Rank", mode: "BR Rank", startTime: toLocalInputStr(Date.now() + 30 * 60000), entryFee: "২০ টাকা", prize: "জিতলে ১,০০০ টাকা", maxPlayers: 50 },
+      { id: "br-2", category: "BR Rank", mode: "BR Rank", startTime: toLocalInputStr(Date.now() + 26 * 3600000), entryFee: "২০ টাকা", prize: "জিতলে ১,০০০ টাকা", maxPlayers: 50 },
+      { id: "cs-1", category: "CS Rank", mode: "CS Rank (4 vs 4)", startTime: toLocalInputStr(Date.now() + 45 * 60000), entryFee: "২০ টাকা", prize: "জিতলে ১০০ টাকা", maxPlayers: 8 },
+      { id: "lw-1", category: "Lone Wolf", mode: "Lone Wolf (2 vs 2)", startTime: toLocalInputStr(Date.now() + 60 * 60000), entryFee: "১০ টাকা", prize: "জিতলে ৫০ টাকা", maxPlayers: 4 },
+      { id: "fc-1", category: "Free Custom Match", mode: "Free Custom Match (শুক্রবার রাত ১০টায়)", startTime: getNextFridayTenPmIso(), entryFee: "০ টাকা", prize: "জিতলে ১০০ টাকা", maxPlayers: 50 }
+    ]);
+
+    function parseLocalDt(dtStr) {
+      if (!dtStr) return NaN;
+      const norm = dtStr.length === 16 ? dtStr + ":00+06:00" : dtStr;
+      return new Date(norm).getTime();
+    }
+
+    function getSortedMatches(list = matchesList) {
+      return [...list].sort((a, b) => {
+        const ta = parseLocalDt(a.startTime);
+        const tb = parseLocalDt(b.startTime);
+        if (isNaN(ta)) return 1;
+        if (isNaN(tb)) return -1;
+        return ta - tb;
+      });
+    }
+
+    function getMatchDisplayTitle(matchObj, fallbackCat = "") {
+      if (!matchObj) return fallbackCat ? `${fallbackCat} ম্যাচ` : "ম্যাচ";
+      const sameCatSorted = getSortedMatches(matchesList.filter((m) => m.category === matchObj.category));
+      const idx = sameCatSorted.findIndex((m) => m.id === matchObj.id);
+      return getBanglaMatchLabel(idx >= 0 ? idx : 0);
+    }
+
+    function initApp() {
+      try {
+        syncProfileUI();
+        syncAdminCategoryPrizeInputs();
+        renderAll();
+        updateTimers();
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setTimeout(dismissSplashNow, 5000);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+    setTimeout(dismissSplashNow, 5000);
+
+    function openDrawer() {
+      requestAnimationFrame(() => {
+        document.getElementById("drawer-backdrop").classList.add("active");
+        document.getElementById("drawer-panel").classList.add("open");
+      });
+    }
+
+    function closeDrawer() {
+      requestAnimationFrame(() => {
+        document.getElementById("drawer-backdrop").classList.remove("active");
+        document.getElementById("drawer-panel").classList.remove("open");
+      });
+    }
+
+    const ALL_SECTIONS = ["page-home", "page-category-matches", "page-my-matches", "page-join", "page-profile", "page-contact", "page-admin"];
+
+    function navigateWithLoader(targetId, navBtnOrId) {
+      closeDrawer();
+      const secLoader = document.getElementById("section-loader");
+      secLoader.classList.add("active");
+
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          ALL_SECTIONS.forEach((id) => {
+            document.getElementById(id).classList.toggle("hidden", id !== targetId);
+          });
+          document.querySelectorAll(".three-nav-btn").forEach((b) => b.classList.remove("active"));
+          const btnEl = typeof navBtnOrId === "string" ? document.getElementById(navBtnOrId) : navBtnOrId;
+          if (btnEl) btnEl.classList.add("active");
+          if (targetId === "page-home") renderRoomDisplay();
+          if (targetId === "page-profile") syncProfileUI();
+          if (targetId === "page-my-matches") {
+            renderMyMatchesPage();
+            updateTimers();
+          }
+          secLoader.classList.remove("active");
+          window.scrollTo({ top: 0, behavior: "instant" });
+        });
+      }, 90);
+    }
+
+    function renderRoomDisplay() {
+      const idEl = document.getElementById("home-room-id-text");
+      const passEl = document.getElementById("home-room-pass-text");
+      if (idEl) {
+        idEl.innerText = roomCfg.roomId ? `Room ID: ${roomCfg.roomId}` : "Room ID: সেট করা হয়নি";
+      }
+      if (passEl) {
+        passEl.innerText = roomCfg.roomPass ? `Password: ${roomCfg.roomPass}` : "Password: সেট করা হয়নি";
+      }
+    }
+
+    function copyRoomValue(e, btn, key) {
+      e.preventDefault();
+      e.stopPropagation();
+      const rawVal = key === "roomId" ? (roomCfg.roomId || "") : (roomCfg.roomPass || "");
+      const old = btn.innerText;
+      if (!rawVal) {
+        btn.innerText = "Empty";
+        setTimeout(() => (btn.innerText = old), 1000);
+        return;
+      }
+      copyTextReliable(rawVal, (ok) => {
+        btn.innerText = ok ? "Copied ✓" : "Copy";
+        setTimeout(() => (btn.innerText = old), 1200);
+      });
+    }
+
+    function openCategoryMatches(catName) {
+      activeCategory = catName;
+      renderCategoryList();
+      updateTimers();
+      navigateWithLoader("page-category-matches", null);
+    }
+
+    function renderCategoryList() {
+      const isBR = activeCategory === "BR Rank";
+      const isFreeCustom = activeCategory === "Free Custom Match";
+
+      document.getElementById("br-prize-pool-box").classList.toggle("hidden", !isBR);
+      document.getElementById("free-custom-pool-box").classList.toggle("hidden", !isFreeCustom);
+
+      if (isBR) {
+        document.getElementById("br-pp-kill").innerText = `Per Kill: ${brPool.perKill}`;
+        document.getElementById("br-pp-t1").innerText = brPool.top1;
+        document.getElementById("br-pp-t2").innerText = brPool.top2;
+        document.getElementById("br-pp-t3").innerText = brPool.top3;
+        document.getElementById("br-pp-t10").innerText = brPool.top10;
+      }
+
+      if (isFreeCustom) {
+        document.getElementById("fc-pp-kill").innerText = freeCustomPool.perKill;
+        document.getElementById("fc-pp-leader").innerText = freeCustomPool.leaderWin;
+        document.getElementById("fc-pp-t1").innerText = freeCustomPool.top1;
+        document.getElementById("fc-pp-t2").innerText = freeCustomPool.top2;
+      }
+
+      const catMatches = getSortedMatches(matchesList.filter((m) => m.category === activeCategory));
+      document.getElementById("cat-page-title").innerText = activeCategory;
+      document.getElementById("matches-found-header").innerText =
+        `${activeCategory} • মোট ${catMatches.length}টি ম্যাচ`;
+
+      const container = document.getElementById("category-matches-list");
+      if (!catMatches.length) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:14px;text-align:center;padding:14px 0;">এই ক্যাটাগরিতে এখনো কোনো ম্যাচ দেওয়া হয়নি।</p>`;
+        return;
+      }
+
+      container.innerHTML = catMatches.map((m, idx) => {
+        const jCount = joinList.filter((j) => j.matchId === m.id).length;
+        const matchLabel = getBanglaMatchLabel(idx);
+        return `
+          <div class="premium-match-card" onclick="openMatchJoinForm('${m.id}')">
+            <div class="pm-top-row">
+              <div class="pm-title-group">
+                <span class="pm-step-badge">${idx + 1}</span>
+                <span class="pm-match-name">${matchLabel}</span>
+              </div>
+              <span class="pm-prize-pill">${m.prize}</span>
+            </div>
+
+            <div class="pm-info-grid">
+              <div class="pm-info-cell">
+                <span>এন্ট্রি ফি</span>
+                <strong>${m.entryFee}</strong>
+              </div>
+              <div class="pm-info-cell">
+                <span>খেলোয়াড়</span>
+                <strong>${jCount} / ${m.maxPlayers} জন</strong>
+              </div>
+            </div>
+
+            <div class="pm-footer-bar">
+              <span id="cat-timer-${m.id}" style="color:var(--gold);font-weight:900;">${formatRemaining(parseLocalDt(m.startTime))}</span>
+              <span class="pm-join-hint">অংশ নিতে চাপুন ➔</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openMatchJoinForm(matchId) {
+      const m = matchesList.find((x) => x.id === matchId);
+      if (!m) return;
+      const joinedCount = joinList.filter((j) => j.matchId === m.id).length;
+      if (joinedCount >= m.maxPlayers) {
+        alert("এই ম্যাচের সিট পূর্ণ হয়ে গেছে!");
+        return;
+      }
+      selectedMatchId = m.id;
+      if (profileData.name && !document.getElementById("f-player-name").value) {
+        document.getElementById("f-player-name").value = profileData.name;
+      }
+
+      const matchLabel = getMatchDisplayTitle(m, m.category);
+      const isFreeCustom = m.entryFee === "০ টাকা" || m.category === "Free Custom Match";
+      document.getElementById("bkash-payment-section").classList.toggle("hidden", isFreeCustom);
+      document.getElementById("paid-fields-row").classList.toggle("hidden", isFreeCustom);
+      document.getElementById("ss-upload-section").classList.toggle("hidden", isFreeCustom);
+      document.getElementById("f-phone-label").innerText = isFreeCustom ? "Phone Number *" : "bKash Number *";
+      document.getElementById("f-bkash").placeholder = "01XXXXXXXXX";
+      document.getElementById("f-trxid").required = !isFreeCustom;
+
+      document.getElementById("join-form-heading").innerText = `${matchLabel} — JOIN`;
+      document.getElementById("selected-match-summary").innerHTML =
+        `<strong>${m.category} • ${matchLabel}</strong><br />এন্ট্রি: <strong>${m.entryFee}</strong> • <strong>${m.prize}</strong>`;
+      document.getElementById("f-amount").value = m.entryFee;
+      document.getElementById("trx-error-box").classList.remove("show");
+      document.getElementById("f-trxid").classList.remove("trx-error");
+      navigateWithLoader("page-join", null);
+    }
+
+    function copyBkashNumber(e, btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const oldText = btn.innerText;
+      copyTextReliable(BKASH_NUMBER, (ok) => {
+        btn.innerText = ok ? "Copied ✓" : oldText;
+        setTimeout(() => (btn.innerText = oldText), 1200);
+      });
+    }
+
+    function isValidTrxId(val) {
+      return /^[A-Za-z0-9]{8,12}$/.test(val.trim());
+    }
+
+    function checkTrxLive() {
+      const input = document.getElementById("f-trxid");
+      const alertBox = document.getElementById("trx-error-box");
+      if (!input.value.trim()) {
+        input.classList.remove("trx-error");
+        alertBox.classList.remove("show");
+        return;
+      }
+      if (!isValidTrxId(input.value)) {
+        input.classList.add("trx-error");
+        alertBox.classList.add("show");
+      } else {
+        input.classList.remove("trx-error");
+        alertBox.classList.remove("show");
+      }
+    }
+
+    function onScreenshotPicked(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      const img = document.getElementById("f-ss-preview");
+      if (!file) {
+        pickedScreenshot = "";
+        img.style.display = "none";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pickedScreenshot = e.target.result;
+        img.src = pickedScreenshot;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleJoinSubmit(e) {
+      e.preventDefault();
+      const m = matchesList.find((x) => x.id === selectedMatchId) || matchesList[0];
+      const isFreeCustom = m.entryFee === "০ টাকা" || m.category === "Free Custom Match";
+      const trxInput = document.getElementById("f-trxid");
+      const alertBox = document.getElementById("trx-error-box");
+
+      if (!isFreeCustom && !isValidTrxId(trxInput.value)) {
+        trxInput.classList.add("trx-error");
+        alertBox.classList.add("show");
+        trxInput.focus();
+        return;
+      }
+
+      const joinedCount = joinList.filter((j) => j.matchId === m.id).length;
+      if (joinedCount >= m.maxPlayers) {
+        alert("এই ম্যাচের সিট পূর্ণ হয়ে গেছে!");
+        return;
+      }
+
+      const matchLabel = getMatchDisplayTitle(m, m.category);
+
+      const entry = {
+        joinId: `j-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        matchId: m.id,
+        matchTitle: matchLabel,
+        matchStartTime: m.startTime,
+        category: m.category,
+        mode: m.mode,
+        playerName: document.getElementById("f-player-name").value.trim(),
+        gameName: document.getElementById("f-game-name").value.trim(),
+        uid: document.getElementById("f-uid").value.trim(),
+        bkash: document.getElementById("f-bkash").value.trim(),
+        amount: isFreeCustom ? "০ টাকা" : document.getElementById("f-amount").value,
+        trxId: isFreeCustom ? "FREE-CUSTOM" : trxInput.value.trim().toUpperCase(),
+        screenshot: isFreeCustom ? "" : pickedScreenshot
+      };
+
+      const modal = document.getElementById("action-loading-modal");
+      const modalBox = document.getElementById("action-modal-box");
+      modalBox.innerHTML = `
+        <div class="spin-ring" style="margin:0 auto 12px;"></div>
+        <h3 style="margin:0;color:var(--gold);font-size:17px;">অংশগ্রহণ হচ্ছে...</h3>
+        <p style="margin:6px 0 0;color:var(--muted);font-size:13px;">অনুগ্রহ করে অপেক্ষা করুন</p>
+      `;
+      modal.classList.add("active");
+
+      setTimeout(() => {
+        joinList.push(entry);
+        localStorage.setItem("feni_es_joins_v12", JSON.stringify(joinList));
+
+        document.getElementById("tournament-join-form").reset();
+        pickedScreenshot = "";
+        document.getElementById("f-ss-preview").style.display = "none";
+        renderAll();
+
+        modalBox.innerHTML = `
+          <div class="success-badge">✓</div>
+          <h3 style="margin:0;color:#34d399;font-size:18px;">জয়েন সম্পন্ন!</h3>
+          <p style="margin:6px 0 0;color:#e2e8f0;font-size:13.5px;">${entry.gameName} (${entry.matchTitle})</p>
+        `;
+
+        setTimeout(() => {
+          modal.classList.remove("active");
+          navigateWithLoader("page-my-matches", null);
+        }, 800);
+      }, 650);
+    }
+
+    function getMatchStartMsForJoin(item) {
+      const mObj = matchesList.find((m) => m.id === item.matchId);
+      const dtStr = (mObj && mObj.startTime) || item.matchStartTime;
+      return parseLocalDt(dtStr);
+    }
+
+    function renderMyMatchesPage() {
+      const box = document.getElementById("my-matches-page-list");
+      if (!joinList.length) {
+        box.innerHTML = `<p style="color:var(--muted);font-size:14px;text-align:center;padding:14px 0;">আপনি এখনো কোনো ম্যাচে অংশগ্রহণ করেননি।</p>`;
+        return;
+      }
+
+      box.innerHTML = joinList.map((item, idx) => {
+        const joinedInMatch = window.countOf ? countOf(item.matchId) : joinList.filter((j) => j.matchId === item.matchId).length;
+        const mObj = matchesList.find((m) => m.id === item.matchId);
+        const maxP = mObj ? mObj.maxPlayers : getMaxByCategory(item.category);
+        const matchLabel = mObj ? getMatchDisplayTitle(mObj, item.category) : item.matchTitle;
+        const startMs = getMatchStartMsForJoin(item);
+        const domId = item.joinId || `idx-${idx}`;
+
+        return `
+          <div class="gorgeous-my-card">
+            <div class="gorgeous-my-head">
+              <span class="gorgeous-my-title">🏆 ${item.category} • ${matchLabel}</span>
+              <span class="gorgeous-status-badge">Joined ✓</span>
+            </div>
+
+            <div class="gorgeous-detail-grid">
+              <div class="gorgeous-detail-box">
+                <span>গেমের নাম (IGN)</span>
+                <strong>${item.gameName}</strong>
+              </div>
+              <div class="gorgeous-detail-box">
+                <span>UID / এন্ট্রি</span>
+                <strong>${item.uid} • ${item.amount}</strong>
+              </div>
+              <div class="gorgeous-detail-box">
+                <span>ম্যাচ সিরিয়াল</span>
+                <strong>${getBanglaMatchLabel(idx)}</strong>
+              </div>
+              <div class="gorgeous-detail-box">
+                <span>খেলোয়াড় সংখ্যা</span>
+                <strong>${joinedInMatch} / ${maxP} জন</strong>
+              </div>
+            </div>
+
+            <div class="my-match-countdown-strip">
+              <span style="color:#f8fafc;font-weight:800;">⏱️ ম্যাচ শুরু হতে বাকি:</span>
+              <strong id="my-timer-${domId}" style="color:var(--gold);font-size:14px;">${formatRemaining(startMs)}</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncProfileUI() {
+      const savedName = (profileData.name || "").trim();
+      document.getElementById("prof-name-input").value = savedName;
+      document.getElementById("prof-display-name").innerText = savedName || "প্লেয়ার";
+
+      const img = document.getElementById("prof-img-tag");
+      const defIcon = document.getElementById("prof-default-icon");
+      if (profileData.photo) {
+        img.src = profileData.photo;
+        img.classList.remove("hidden");
+        defIcon.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        defIcon.classList.remove("hidden");
+      }
+
+      const total = joinList.length;
+      document.getElementById("prof-total-matches").innerText = String(total);
+
+      const ring = document.getElementById("prof-avatar-ring");
+      const badge = document.getElementById("prof-tier-badge");
+      const goalEl = document.getElementById("prof-next-goal");
+
+      ring.classList.remove("tier-silver", "tier-gold");
+      badge.classList.remove("badge-bronze", "badge-silver", "badge-gold");
+
+      if (total >= 10) {
+        ring.classList.add("tier-gold");
+        badge.classList.add("badge-gold");
+        badge.innerText = "👑 Gold Verified Badge";
+        goalEl.innerText = "Gold Max ✓";
+      } else if (total >= 5) {
+        ring.classList.add("tier-silver");
+        badge.classList.add("badge-silver");
+        badge.innerText = "🥈 Silver Badge";
+        goalEl.innerText = `${10 - total} ম্যাচ বাকি (Gold)`;
+      } else {
+        badge.classList.add("badge-bronze");
+        badge.innerText = "🥉 Bronze Badge";
+        goalEl.innerText = `${5 - total} ম্যাচ বাকি (Silver)`;
+      }
+    }
+
+    function onProfilePhotoPicked(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        profileData.photo = e.target.result;
+        localStorage.setItem("feni_es_prof_v12", JSON.stringify(profileData));
+        syncProfileUI();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileName() {
+      const val = document.getElementById("prof-name-input").value.trim();
+      profileData.name = val;
+      localStorage.setItem("feni_es_prof_v12", JSON.stringify(profileData));
+      syncProfileUI();
+      document.getElementById("prof-saved-note").innerText = val
+        ? `✓ "${val}" নামটি সেভ ও উপরে আপডেট হয়েছে।`
+        : "✓ নাম আপডেট হয়েছে।";
+    }
+
+    function syncAdminCategoryPrizeInputs() {
+      const cat = document.getElementById("adm-new-cat").value;
+      document.getElementById("adm-br-pool-box").classList.toggle("hidden", cat !== "BR Rank");
+      document.getElementById("adm-fc-pool-box").classList.toggle("hidden", cat !== "Free Custom Match");
+
+      document.getElementById("adm-br-kill").value = brPool.perKill;
+      document.getElementById("adm-br-t1").value = brPool.top1;
+      document.getElementById("adm-br-t2").value = brPool.top2;
+      document.getElementById("adm-br-t3").value = brPool.top3;
+      document.getElementById("adm-br-t10").value = brPool.top10;
+
+      document.getElementById("adm-fc-kill").value = freeCustomPool.perKill;
+      document.getElementById("adm-fc-leader").value = freeCustomPool.leaderWin;
+      document.getElementById("adm-fc-t1").value = freeCustomPool.top1;
+      document.getElementById("adm-fc-t2").value = freeCustomPool.top2;
+    }
+
+    function openAdminGate() {
+      closeDrawer();
+      document.getElementById("admin-pass-input").value = "";
+      document.getElementById("admin-auth-err").style.display = "none";
+      document.getElementById("admin-auth-modal").classList.add("active");
+      setTimeout(() => document.getElementById("admin-pass-input").focus(), 50);
+    }
+
+    function closeAdminModal() {
+      document.getElementById("admin-auth-modal").classList.remove("active");
+    }
+
+    function verifyAdminPass() {
+      const val = document.getElementById("admin-pass-input").value;
+      if (val === ADMIN_PASS) {
+        closeAdminModal();
+        syncAdminCategoryPrizeInputs();
+        renderAll();
+        navigateWithLoader("page-admin", null);
+      } else {
+        document.getElementById("admin-auth-err").style.display = "block";
+      }
+    }
+
+    function switchAdminTab(tab, btn) {
+      ["set", "join", "bkash"].forEach((t) => {
+        document.getElementById("adm-pane-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".adm-tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function showPremiumAdminSubmitModal(category, qty, roomSet) {
+      const modal = document.getElementById("action-loading-modal");
+      const modalBox = document.getElementById("action-modal-box");
+      modalBox.innerHTML = `
+        <div class="premium-crown-badge">👑</div>
+        <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(251,191,36,0.18);color:var(--gold);font-size:11.5px;font-weight:800;margin-bottom:8px;">
+          PREMIUM ADMIN UPDATE
+        </div>
+        <h3 style="margin:0;color:#ffffff;font-size:19px;font-weight:900;">সফলভাবে সেভ হয়েছে!</h3>
+        <p style="margin:8px 0 0;color:#cbd5e1;font-size:13.5px;line-height:1.55;">
+          ক্যাটাগরি: <strong style="color:var(--gold);">${category}</strong><br />
+          নতুন ম্যাচ যুক্ত হয়েছে: <strong style="color:#34d399;">${qty}টি</strong><br />
+          Room ID / Pass: <strong style="color:#fde68a;">${roomSet ? "আপডেট ও ডিসপ্লেতে শো হয়েছে" : "অপরিবর্তিত"}</strong>
+        </p>
+        <button type="button" class="btn-gold" style="margin-top:16px;" onclick="closeActionModal()">ঠিক আছে ✓</button>
+      `;
+      modal.classList.add("active");
+    }
+
+    function closeActionModal() {
+      document.getElementById("action-loading-modal").classList.remove("active");
+    }
+
+    function addBatchMatches() {
+      const newRoomId = document.getElementById("adm-room-id").value.trim();
+      const newRoomPass = document.getElementById("adm-room-pass").value.trim();
+      const roomUpdated = Boolean(newRoomId || newRoomPass);
+
+      roomCfg = {
+        roomId: newRoomId,
+        roomPass: newRoomPass
+      };
+      localStorage.setItem("feni_es_room_v12", JSON.stringify(roomCfg));
+
+      brPool = {
+        perKill: document.getElementById("adm-br-kill").value.trim() || "১০ টাকা",
+        top1: document.getElementById("adm-br-t1").value.trim() || "৫০০ টাকা",
+        top2: document.getElementById("adm-br-t2").value.trim() || "৩০০ টাকা",
+        top3: document.getElementById("adm-br-t3").value.trim() || "২০০ টাকা",
+        top10: document.getElementById("adm-br-t10").value.trim() || "১০০ টাকা"
+      };
+      localStorage.setItem("feni_es_brp_v12", JSON.stringify(brPool));
+
+      freeCustomPool = {
+        perKill: document.getElementById("adm-fc-kill").value.trim() || "১০ টাকা",
+        leaderWin: document.getElementById("adm-fc-leader").value.trim() || "৫০ টাকা",
+        top1: document.getElementById("adm-fc-t1").value.trim() || "১০০ টাকা",
+        top2: document.getElementById("adm-fc-t2").value.trim() || "৫০ টাকা"
+      };
+      localStorage.setItem("feni_es_fcp_v12", JSON.stringify(freeCustomPool));
+
+      const category = document.getElementById("adm-new-cat").value;
+      const mode = document.getElementById("adm-new-mode").value;
+      const qty = Math.max(1, Math.min(20, Number(document.getElementById("adm-match-qty").value) || 1));
+      const baseTimeStr = document.getElementById("adm-match-time").value;
+      const gapMin = Math.max(5, Number(document.getElementById("adm-gap-min").value) || 30);
+      const customRaw = document.getElementById("adm-custom-mins").value.trim();
+      const customMins = customRaw
+        ? customRaw.split(",").map((x) => Number(x.trim())).filter((n) => !isNaN(n) && n > 0)
+        : [];
+      const entryFee = category === "Free Custom Match" ? "০ টাকা" : document.getElementById("adm-entry-select").value;
+      const prize = document.getElementById("adm-prize-select").value;
+      const maxPlayers = getMaxByCategory(category);
+
+      const baseMs = parseLocalDt(baseTimeStr) || (Date.now() + 30 * 60000);
+
+      for (let i = 0; i < qty; i++) {
+        const offsetMin = customMins.length ? (customMins[i] ?? (i * gapMin)) : (i * gapMin);
+        const matchMs = (customMins.length ? Date.now() : baseMs) + offsetMin * 60000;
+        matchesList.push({
+          id: `m-${Date.now()}-${i}`,
+          category,
+          mode,
+          startTime: toLocalInputStr(matchMs),
+          entryFee,
+          prize,
+          maxPlayers
+        });
+      }
+
+      localStorage.setItem("feni_es_matches_v12", JSON.stringify(matchesList));
+      renderAll();
+      updateTimers();
+      showPremiumAdminSubmitModal(category, qty, roomUpdated);
+    }
+
+    function clearAllMatchesAndJoins() {
+      if (!confirm("সব ম্যাচ এবং জয়েন লিস্ট রিসেট করবেন?")) return;
+      matchesList = [];
+      joinList = [];
+      localStorage.setItem("feni_es_matches_v12", JSON.stringify(matchesList));
+      localStorage.setItem("feni_es_joins_v12", JSON.stringify(joinList));
+      renderAll();
+      updateTimers();
+    }
+
+    function formatRemaining(targetMs) {
+      if (isNaN(targetMs)) return "সময় নির্ধারিত নয়";
+      const diff = targetMs - Date.now();
+      if (diff <= 0) return "🔥 ম্যাচ শুরু হয়েছে!";
+      const totalHours = Math.floor(diff / 3600000);
+      if (totalHours >= 24) {
+        const days = Math.floor(totalHours / 24);
+        const remH = totalHours % 24;
+        return `${days} দিন ${remH} ঘণ্টা বাকি`;
+      }
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      return `${totalHours} ঘণ্টা ${m} মি. ${s} সে. বাকি`;
+    }
+
+    function updateTimers() {
+      requestAnimationFrame(() => {
+        matchesList.forEach((m) => {
+          const el = document.getElementById("cat-timer-" + m.id);
+          if (el) el.innerText = formatRemaining(parseLocalDt(m.startTime));
+        });
+
+        joinList.forEach((item, idx) => {
+          const domId = item.joinId || `idx-${idx}`;
+          const myEl = document.getElementById("my-timer-" + domId);
+          if (myEl) {
+            myEl.innerText = formatRemaining(getMatchStartMsForJoin(item));
+          }
+        });
+      });
+    }
+
+    function renderAll() {
+      renderRoomDisplay();
+      document.getElementById("adm-room-id").value = roomCfg.roomId || "";
+      document.getElementById("adm-room-pass").value = roomCfg.roomPass || "";
+      if (!document.getElementById("adm-match-time").value) {
+        document.getElementById("adm-match-time").value = toLocalInputStr(Date.now() + 30 * 60000);
+      }
+
+      const brCount = matchesList.filter((m) => m.category === "BR Rank").length;
+      const csCount = matchesList.filter((m) => m.category === "CS Rank").length;
+      const lwCount = matchesList.filter((m) => m.category === "Lone Wolf").length;
+
+      document.getElementById("cat-sub-br").innerText = `${brCount}টি ম্যাচ চালু আছে`;
+      document.getElementById("cat-sub-cs").innerText = `${csCount}টি ম্যাচ চালু আছে`;
+      document.getElementById("cat-sub-lw").innerText = `${lwCount}টি ম্যাচ চালু আছে`;
+
+      if (!document.getElementById("page-category-matches").classList.contains("hidden")) {
+        renderCategoryList();
+      }
+      if (!document.getElementById("page-my-matches").classList.contains("hidden")) {
+        renderMyMatchesPage();
+      }
+
+      const joinBox = document.getElementById("admin-join-serial-list");
+      const bkashBox = document.getElementById("admin-bkash-serial-list");
+
+      if (!joinList.length) {
+        joinBox.innerHTML = `<p style="color:var(--muted);font-size:13.5px;">এখনো কেউ জয়েন করেনি।</p>`;
+        bkashBox.innerHTML = `<p style="color:var(--muted);font-size:13.5px;">এখনো কোনো bKash রেকর্ড নেই।</p>`;
+      } else {
+        joinBox.innerHTML = joinList.map((item, idx) => {
+          const mObj = matchesList.find((m) => m.id === item.matchId);
+          const matchLabel = mObj ? getMatchDisplayTitle(mObj, item.category) : item.matchTitle;
+          return `
+            <div class="serial-card">
+              <div class="serial-head">
+                <strong>${idx + 1}. Game Name: <span style="color:var(--gold);">${item.gameName}</span></strong>
+                <span class="pill-gold">${item.category} • ${matchLabel}</span>
+              </div>
+              <div class="serial-body">
+                Name: <strong>${item.playerName}</strong> • UID: <strong>${item.uid}</strong><br />
+                Number: <strong>${item.bkash}</strong> • TrxID: <strong>${item.trxId}</strong>
+              </div>
+              ${item.screenshot ? `<img src="${item.screenshot}" class="admin-ss-img" alt="SS" />` : ""}
+            </div>
+          `;
+        }).join("");
+
+        bkashBox.innerHTML = joinList.map((item, idx) => `
+          <div class="serial-card">
+            <div class="serial-head">
+              <strong>${idx + 1}. Number: <span style="color:#ff77b2;">${item.bkash}</span></strong>
+              <span class="pill-bkash">${item.amount}</span>
+            </div>
+            <div class="serial-body">
+              Game Name: <strong>${item.gameName}</strong> • TrxID: <strong>${item.trxId}</strong>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    setInterval(updateTimers, 1000);
+  </script>
+
+  <!-- Firebase Live Sync -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey: "AIzaSyDHktJZUhH2QdzJMqDjJYdNBVUlgO-oHbI",
+    authDomain: "feni-esport.firebaseapp.com",
+    databaseURL: "https://feni-esport-default-rtdb.firebaseio.com",
+    projectId: "feni-esport"
+  });
+  const cloud = firebase.database();
+  const auth = firebase.auth();
+  const ADMIN_EMAIL = "admin@feniesports.com"; // Firebase Auth এ এই ইমেইলে ইউজার বানাবেন
+  const LOCAL_JOINS = "feni_es_joins_v12";
+  const SHARED = {
+    feni_es_matches_v12: "matches",
+    feni_es_room_v12: "room",
+    feni_es_brp_v12: "brPool",
+    feni_es_fcp_v12: "fcPool"
+  };
+  const asArr = (v) => (v ? (Array.isArray(v) ? v.filter(Boolean) : Object.values(v)) : []);
+  let counts = {};
+  let isAdmin = false;
+  let joinsRef = null;
+  window.countOf = (id) => counts[id] || 0;
+
+  // ১) সেভ করলেই ক্লাউডে যাবে
+  const origSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) {
+    origSetItem.call(this, k, v);
+    try {
+      if (SHARED[k]) {
+        cloud.ref(SHARED[k]).set(JSON.parse(v));
+      } else if (k === LOCAL_JOINS) {
+        const arr = JSON.parse(v);
+        if (isAdmin) {
+          if (!arr.length) { cloud.ref("joins").remove(); cloud.ref("joinCounts").remove(); }
+          return;
+        }
+        const e = arr[arr.length - 1];
+        if (e) {
+          cloud.ref("joins/" + e.joinId).set(e);
+          cloud.ref("joinCounts/" + e.matchId).transaction((n) => (n || 0) + 1);
+        }
+      }
+    } catch (err) { console.error(err); }
+  };
+
+  // ২) লাইভ আপডেট
+  function listen(path, fn) {
+    cloud.ref(path).on("value", (s) => { fn(s.val()); renderAll(); updateTimers(); });
+  }
+  listen("matches", (v) => { matchesList = asArr(v); });
+  listen("room", (v) => { roomCfg = v || { roomId: "", roomPass: "" }; });
+  listen("brPool", (v) => { if (v) brPool = v; });
+  listen("fcPool", (v) => { if (v) freeCustomPool = v; });
+  listen("joinCounts", (v) => { counts = v || {}; });
+
+  // ৩) সিট কাউন্ট সবার জন্য (ব্যক্তিগত তথ্য ছাড়া)
+  function withCounts(fn) {
+    return function (...a) {
+      const real = joinList;
+      joinList = Object.entries(counts).flatMap(([id, n]) => Array.from({ length: n }, () => ({ matchId: id })));
+      try { return fn.apply(this, a); } finally { joinList = real; }
+    };
+  }
+  renderCategoryList = withCounts(renderCategoryList);
+  openMatchJoinForm = withCounts(openMatchJoinForm);
+
+  // ৪) সিকিউর অ্যাডমিন লগইন (Firebase Auth)
+  verifyAdminPass = async function () {
+    const val = document.getElementById("admin-pass-input").value;
+    try {
+      await auth.signInWithEmailAndPassword(ADMIN_EMAIL, val);
+      closeAdminModal();
+      syncAdminCategoryPrizeInputs();
+      renderAll();
+      navigateWithLoader("page-admin", null);
+    } catch (e) {
+      const box = document.getElementById("admin-auth-err");
+      box.textContent = "⚠️ লগইন হয়নি (" + (e.code || "error") + ")";
+      box.style.display = "block";
+    }
+  };
+  auth.onAuthStateChanged((u) => {
+    isAdmin = !!u;
+    if (joinsRef) { joinsRef.off(); joinsRef = null; }
+    if (u) {
+      joinsRef = cloud.ref("joins");
+      joinsRef.on("value", (s) => { joinList = asArr(s.val()); renderAll(); });
+    } else {
+      joinList = safeLoadJson(LOCAL_JOINS, []);
+      renderAll();
+    }
+    syncProfileUI();
+  });
+
+  // ৫) স্ক্রিনশট ছোট করে (৮০০px, JPEG) ডেটাবেস সাশ্রয়
+  onScreenshotPicked = function (ev) {
+    const f = ev.target.files && ev.target.files[0];
+    const img = document.getElementById("f-ss-preview");
+    if (!f) { pickedScreenshot = ""; img.style.display = "none"; return; }
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 800 / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = im.width * s; c.height = im.height * s;
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      pickedScreenshot = c.toDataURL("image/jpeg", 0.6);
+      img.src = pickedScreenshot; img.style.display = "block";
+      URL.revokeObjectURL(im.src);
+    };
+    im.src = URL.createObjectURL(f);
+  };
+</script>
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>
