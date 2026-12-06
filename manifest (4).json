@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Feni Esport",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Feni Esport",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "Feni Esport.com"
+}
