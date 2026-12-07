@@ -2567,9 +2567,9 @@
     };
 
     auth.onAuthStateChanged((u) => {
-      isAdmin = !!u;
+      isAdmin = !!u && u.email === ADMIN_EMAIL;
       if (joinsRef) { joinsRef.off(); joinsRef = null; }
-      if (u) {
+      if (isAdmin) {
         joinsRef = cloud.ref("joins");
         joinsRef.on("value", (s) => { joinList = asArr(s.val()); renderAll(); });
       } else {
@@ -2598,5 +2598,215 @@
   </script>
 
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+<!-- Account System: Login/Register + Wallet (Firebase) -->
+<script>
+(() => {
+  let unsubs = [], profile = null, adminMode = false, mode = "login", ready = false;
+  const sorted = (a) => a.sort((x, y) => (y.ts || 0) - (x.ts || 0));
+  const phoneOk = (p) => /^01[3-9]\d{8}$/.test(p);
+
+  // ---------- English popups ----------
+  function popup(title, ok = true) {
+    const box = document.getElementById("action-modal-box");
+    const c = ok ? "#34d399" : "#fca5a5";
+    box.innerHTML = `<div class="success-badge" style="${ok ? "" : "background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5;"}">${ok ? "✓" : "!"}</div>
+      <h3 style="margin:0 0 6px;color:${c};font-size:17px;font-weight:900;">${title}</h3>
+      <button type="button" class="btn-gold" onclick="closeActionModal()">OK</button>`;
+    document.getElementById("action-loading-modal").classList.add("active");
+  }
+  showQuickSuccessPopup = (t) => popup(t);
+
+  // ---------- Login / Register screen ----------
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at top,#2b0716,#05070d 70%);overflow:auto;padding:28px 16px;";
+  ov.innerHTML = `<div id="au-box" style="visibility:hidden;max-width:380px;margin:0 auto;text-align:center;">
+    <img src="app-logo.jpg" onerror="this.style.display='none'" style="width:92px;height:92px;object-fit:contain;" />
+    <h2 style="margin:8px 0 2px;color:var(--gold);font-weight:900;">FENI ESPORTS</h2>
+    <p style="margin:0 0 16px;color:#cbd5e1;font-size:13.5px;">অ্যাকাউন্টে লগইন করুন বা নতুন অ্যাকাউন্ট খুলুন</p>
+    <div class="admin-tabs" style="grid-template-columns:1fr 1fr;">
+      <button type="button" id="au-t-login" class="adm-tab-btn active" onclick="authMode('login')">Login</button>
+      <button type="button" id="au-t-reg" class="adm-tab-btn" onclick="authMode('register')">Register</button>
+    </div>
+    <div class="card" style="text-align:left;margin-top:12px;">
+      <div class="compact-field" id="au-name-wrap" style="display:none;margin-bottom:10px;"><label>আপনার নাম</label><input type="text" id="au-name" placeholder="Name" /></div>
+      <div class="compact-field" style="margin-bottom:10px;"><label>ফোন নম্বর</label><input type="tel" id="au-phone" placeholder="01XXXXXXXXX" /></div>
+      <div class="compact-field"><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="au-pass" placeholder="Password" /></div>
+      <button type="button" class="btn-join" id="au-btn" onclick="authSubmit()">Login</button>
+    </div><p style="margin-top:14px;"><a href="#" onclick="openAdminGate();return false;" style="color:#94a3b8;font-size:12.5px;">🛠️ Admin Login</a></p></div>`;
+  document.body.appendChild(ov);
+
+  window.authMode = (m) => {
+    mode = m;
+    document.getElementById("au-name-wrap").style.display = m === "register" ? "block" : "none";
+    document.getElementById("au-t-login").classList.toggle("active", m === "login");
+    document.getElementById("au-t-reg").classList.toggle("active", m === "register");
+    document.getElementById("au-btn").innerText = m === "register" ? "Create Account" : "Login";
+  };
+  const errMsg = (e) => ({
+    "auth/email-already-in-use": "This phone number is already registered",
+    "auth/invalid-credential": "Wrong phone number or password",
+    "auth/wrong-password": "Wrong phone number or password",
+    "auth/user-not-found": "Wrong phone number or password",
+    "auth/weak-password": "Password must be at least 6 characters",
+    "auth/network-request-failed": "Network error. Check your internet",
+    "auth/too-many-requests": "Too many attempts. Try again later"
+  }[e.code] || "Something went wrong. Try again");
+
+  window.authSubmit = async () => {
+    const name = document.getElementById("au-name").value.trim();
+    const phone = document.getElementById("au-phone").value.trim();
+    const pass = document.getElementById("au-pass").value;
+    if (!phoneOk(phone)) return popup("Enter a valid 11-digit phone number", false);
+    if (pass.length < 6) return popup("Password must be at least 6 characters", false);
+    if (mode === "register" && name.length < 2) return popup("Enter your name", false);
+    const email = phone + "@feniesports.app";
+    const btn = document.getElementById("au-btn"); btn.disabled = true;
+    try {
+      if (mode === "login") {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } else {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        const n = await cloud.ref("meta/nextId").transaction((v) => (v || 0) + 1);
+        const pid = "FE-" + String(n.snapshot.val()).padStart(4, "0");
+        await cloud.ref("users/" + cred.user.uid).set({ name, phone, playerId: pid, balance: 0, createdAt: Date.now() });
+        popup("Account created successfully. Your ID: " + pid);
+      }
+    } catch (e) { popup(errMsg(e), false); }
+    btn.disabled = false;
+  };
+
+  // ---------- Live data per session ----------
+  function detach() { unsubs.forEach((f) => f()); unsubs = []; }
+  function listenPath(path, fn) {
+    const r = cloud.ref(path);
+    const cb = r.on("value", fn, (e) => console.error(path, e));
+    unsubs.push(() => r.off("value", cb));
+  }
+  function attach(u) {
+    detach();
+    if (u.email === ADMIN_EMAIL) {
+      adminMode = true; profile = null; walletBalance = 0;
+      listenPath("wallet", (s) => {
+        const all = s.val() || {}, dep = [], wd = [];
+        Object.keys(all).forEach((uid) => {
+          Object.entries(all[uid].deposits || {}).forEach(([id, v]) => dep.push({ ...v, id, uid }));
+          Object.entries(all[uid].withdraws || {}).forEach(([id, v]) => wd.push({ ...v, id, uid }));
+        });
+        depositHistory = sorted(dep); withdrawList = sorted(wd); renderAll();
+      });
+      return;
+    }
+    adminMode = false;
+    listenPath("users/" + u.uid, (s) => {
+      profile = s.val();
+      walletBalance = Number(profile && profile.balance) || 0;
+      profileData.name = (profile && profile.name) || "";
+      renderAll(); syncProfileUI();
+    });
+    listenPath("wallet/" + u.uid, (s) => {
+      const w = s.val() || {};
+      depositHistory = sorted(Object.entries(w.deposits || {}).map(([id, v]) => ({ ...v, id })));
+      withdrawList = sorted(Object.entries(w.withdraws || {}).map(([id, v]) => ({ ...v, id })));
+      renderAll();
+    });
+  }
+  auth.onAuthStateChanged((u) => {
+    detach();
+    ready = true;
+    document.getElementById("au-box").style.visibility = "visible";
+    if (!u) { ov.style.display = "block"; profile = null; walletBalance = 0; depositHistory = []; withdrawList = []; renderAll(); return; }
+    ov.style.display = "none";
+    attach(u);
+  });
+
+  // ---------- Wallet actions (English messages) ----------
+  const needPlayer = () => (!profile || adminMode) && (popup("Please login with a player account", false), true);
+  const stamp = () => ({ playerName: profile.name + " (" + profile.playerId + ")", method: "bKash", status: "Pending", time: new Date().toLocaleString("en-GB"), ts: Date.now() });
+
+  submitDepositPopup = function () {
+    if (needPlayer()) return;
+    const amount = Number(document.getElementById("dep-amount").value);
+    const trx = document.getElementById("dep-trx").value.trim().toUpperCase();
+    if (!amount || amount < 10) return popup("Minimum deposit is ৳10", false);
+    if (!isValidTrxId(trx)) return popup("Enter a valid TrxID", false);
+    closeWalletPopup();
+    showTwoSecLoader("Loading...", () => {
+      cloud.ref("wallet/" + auth.currentUser.uid + "/deposits/dep-" + Date.now()).set({ ...stamp(), amount, trx })
+        .then(() => popup("Deposit request submitted successfully"))
+        .catch(() => popup("Request failed. Try again", false));
+    });
+  };
+  submitWithdrawPopup = function () {
+    if (needPlayer()) return;
+    const number = document.getElementById("wd-number").value.trim();
+    const amount = Number(document.getElementById("wd-amount").value);
+    if (!phoneOk(number)) return popup("Enter a valid bKash number", false);
+    if (!amount || amount < 10) return popup("Minimum withdraw is ৳10", false);
+    if (amount > 10000) return popup("Maximum withdraw is ৳10,000", false);
+    if (amount > walletBalance) return popup("Insufficient balance (৳" + walletBalance + ")", false);
+    closeWalletPopup();
+    showTwoSecLoader("Loading...", () => {
+      cloud.ref("wallet/" + auth.currentUser.uid + "/withdraws/wd-" + Date.now()).set({ ...stamp(), amount, number })
+        .then(() => popup("Withdraw request submitted successfully"))
+        .catch(() => popup("Request failed. Try again", false));
+    });
+  };
+
+  // ---------- Admin approve / reject (money moves only once) ----------
+  const setStatus = (path, to) => cloud.ref(path + "/status").transaction((c) => (c === "Pending" ? to : undefined));
+  updateDepositStatus = async function (id, to) {
+    const d = depositHistory.find((x) => x.id === id);
+    if (!adminMode || !d || to === "Pending") return;
+    if (d.status !== "Pending") return popup("Already processed", false);
+    try {
+      const r = await setStatus("wallet/" + d.uid + "/deposits/" + id, to);
+      if (!r.committed) return popup("Already processed", false);
+      if (to === "Success") await cloud.ref("users/" + d.uid + "/balance").transaction((b) => (b || 0) + Number(d.amount));
+      popup(to === "Success" ? "Deposit approved successfully" : "Deposit rejected");
+    } catch (e) { popup("Action failed", false); }
+  };
+  updateWithdrawStatus = async function (id, to) {
+    const w = withdrawList.find((x) => x.id === id);
+    if (!adminMode || !w || to === "Pending") return;
+    if (w.status !== "Pending") return popup("Already processed", false);
+    try {
+      if (to === "Success") {
+        const b = await cloud.ref("users/" + w.uid + "/balance").transaction((v) => ((v || 0) >= Number(w.amount) ? v - Number(w.amount) : undefined));
+        if (!b.committed) return popup("User has insufficient balance", false);
+      }
+      const r = await setStatus("wallet/" + w.uid + "/withdraws/" + id, to);
+      if (!r.committed) {
+        if (to === "Success") await cloud.ref("users/" + w.uid + "/balance").transaction((v) => (v || 0) + Number(w.amount));
+        return popup("Already processed", false);
+      }
+      popup(to === "Success" ? "Withdraw approved successfully" : "Withdraw rejected");
+    } catch (e) { popup("Action failed", false); }
+  };
+
+  // ---------- UI touches: player ID, logout ----------
+  const _rb = renderBalanceUI;
+  renderBalanceUI = function () {
+    _rb();
+    const l = document.querySelector(".wallet-bal-label");
+    if (l) l.innerText = profile ? "ID: " + profile.playerId + " • ব্যালেন্স (হিস্টরি দেখুন)" : "ব্যালেন্স (হিস্টরি দেখুন)";
+  };
+  const _sp = syncProfileUI;
+  syncProfileUI = function () {
+    _sp();
+    let el = document.getElementById("prof-pid");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "prof-pid";
+      el.style.cssText = "margin-top:4px;color:#cbd5e1;font-size:13px;font-weight:700;text-align:center;";
+      document.getElementById("prof-display-name").after(el);
+    }
+    el.innerText = profile ? "ID: " + profile.playerId + " • " + profile.phone : "";
+  };
+  window.appLogout = () => auth.signOut().finally(() => location.reload());
+  document.getElementById("drawer-panel").insertAdjacentHTML("beforeend",
+    '<button type="button" class="drawer-btn" onclick="appLogout()">🚪 Logout</button>');
+})();
+</script>
+
 </body>
 </html>
