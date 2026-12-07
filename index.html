@@ -2650,7 +2650,7 @@
     "auth/weak-password": "Password must be at least 6 characters",
     "auth/network-request-failed": "Network error. Check your internet",
     "auth/too-many-requests": "Too many attempts. Try again later"
-  }[e.code] || "Something went wrong. Try again");
+  }[e.code] || ("Something went wrong (" + (e.code || e.message) + ")"));
 
   window.authSubmit = async () => {
     const name = document.getElementById("au-name").value.trim();
@@ -2666,9 +2666,12 @@
         await auth.signInWithEmailAndPassword(email, pass);
       } else {
         const cred = await auth.createUserWithEmailAndPassword(email, pass);
-        const n = await cloud.ref("meta/nextId").transaction((v) => (v || 0) + 1);
-        const pid = "FE-" + String(n.snapshot.val()).padStart(4, "0");
-        await cloud.ref("users/" + cred.user.uid).set({ name, phone, playerId: pid, balance: 0, createdAt: Date.now() });
+        try {
+          const n = await cloud.ref("meta/nextId").transaction((v) => (v || 0) + 1);
+          if (!n.committed) throw new Error("id-failed");
+          var pid = "FE-" + String(n.snapshot.val()).padStart(4, "0");
+          await cloud.ref("users/" + cred.user.uid).set({ name, phone, playerId: pid, balance: 0, createdAt: Date.now() });
+        } catch (err) { try { await cred.user.delete(); } catch (x) {} throw err; }
         popup("Account created successfully. Your ID: " + pid);
       }
     } catch (e) { popup(errMsg(e), false); }
