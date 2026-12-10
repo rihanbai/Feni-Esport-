@@ -487,6 +487,20 @@
       padding: 9px 10px;
     }
 
+    
+    .rank-item-tile, .custom-perk-box {
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .rank-item-tile.highlighted, .custom-perk-box.highlighted {
+      transform: scale(1.06);
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+      position: relative;
+      z-index: 2;
+    }
+
     .rank-item-tile span, .custom-perk-box span { display: block; color: #94a3b8; font-size: 11px; font-weight: 700; }
     .rank-item-tile strong { display: block; color: #34d399; font-size: 13.5px; margin-top: 2px; }
     .custom-perk-box strong { display: block; color: var(--gold); font-size: 13.5px; margin-top: 2px; }
@@ -1191,10 +1205,10 @@
             <span class="per-kill-pill" id="br-pp-kill">Per Kill: ১০ টাকা</span>
           </div>
           <div class="prize-ranks-grid">
-            <div class="rank-item-tile"><span>Top 1</span><strong id="br-pp-t1">৫০০ টাকা</strong></div>
-            <div class="rank-item-tile"><span>Top 2</span><strong id="br-pp-t2">৩০০ টাকা</strong></div>
-            <div class="rank-item-tile"><span>Top 3</span><strong id="br-pp-t3">২০০ টাকা</strong></div>
-            <div class="rank-item-tile"><span>Top 10</span><strong id="br-pp-t10">১০০ টাকা</strong></div>
+            <div class="rank-item-tile" onclick="this.classList.toggle('highlighted')"><span>Top 1</span><strong id="br-pp-t1">৫০০ টাকা</strong></div>
+            <div class="rank-item-tile" onclick="this.classList.toggle('highlighted')"><span>Top 2</span><strong id="br-pp-t2">৩০০ টাকা</strong></div>
+            <div class="rank-item-tile" onclick="this.classList.toggle('highlighted')"><span>Top 3</span><strong id="br-pp-t3">২০০ টাকা</strong></div>
+            <div class="rank-item-tile" onclick="this.classList.toggle('highlighted')"><span>Top 10</span><strong id="br-pp-t10">১০০ টাকা</strong></div>
           </div>
         </div>
 
@@ -1204,10 +1218,10 @@
             <span class="free-custom-pill">এন্ট্রি ০ টাকা</span>
           </div>
           <div class="custom-perk-grid">
-            <div class="custom-perk-box"><span>Per Kill Bonus</span><strong id="fc-pp-kill">১০ টাকা</strong></div>
-            <div class="custom-perk-box"><span>Team Leader Win</span><strong id="fc-pp-leader">৫০ টাকা</strong></div>
-            <div class="custom-perk-box"><span>Top 1 (দুই দলের)</span><strong id="fc-pp-t1">১০০ টাকা</strong></div>
-            <div class="custom-perk-box"><span>Top 2 (দুই দলের)</span><strong id="fc-pp-t2">৫০ টাকা</strong></div>
+            <div class="custom-perk-box" onclick="this.classList.toggle('highlighted')"><span>Per Kill Bonus</span><strong id="fc-pp-kill">১০ টাকা</strong></div>
+            <div class="custom-perk-box" onclick="this.classList.toggle('highlighted')"><span>Team Leader Win</span><strong id="fc-pp-leader">৫০ টাকা</strong></div>
+            <div class="custom-perk-box" onclick="this.classList.toggle('highlighted')"><span>Top 1 (দুই দলের)</span><strong id="fc-pp-t1">১০০ টাকা</strong></div>
+            <div class="custom-perk-box" onclick="this.classList.toggle('highlighted')"><span>Top 2 (দুই দলের)</span><strong id="fc-pp-t2">৫০ টাকা</strong></div>
           </div>
         </div>
 
@@ -1371,6 +1385,7 @@
           <button type="button" class="adm-tab-btn" id="tab-adm-join" onclick="switchAdminTab('join', this)">Join List</button>
           <button type="button" class="adm-tab-btn" id="tab-adm-bkash" onclick="switchAdminTab('bkash', this)">Deposit List</button>
           <button type="button" class="adm-tab-btn" id="tab-adm-withdraw" onclick="switchAdminTab('withdraw', this)">Withdraw List</button>
+          <button type="button" class="adm-tab-btn" id="tab-adm-accounts" onclick="switchAdminTab('accounts', this)">Account List</button>
         </div>
 
         <div id="adm-pane-set">
@@ -1477,6 +1492,10 @@
         <div id="adm-pane-withdraw" class="hidden">
           <div id="admin-withdraw-serial-list"></div>
         </div>
+
+        <div id="adm-pane-accounts" class="hidden">
+          <div id="admin-accounts-serial-list"></div>
+        </div>
       </div>
     </section>
 
@@ -1493,6 +1512,7 @@
 
   <script>
     const BKASH_NUMBER = "01881926589";
+    const ADMIN_PASS = "16378642";
 
     const GAME_CARD_IMAGES = {
       br: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=65",
@@ -2284,7 +2304,7 @@
     }
 
     function switchAdminTab(tab, btn) {
-      ["set", "join", "bkash", "withdraw"].forEach((t) => {
+      ["set", "join", "bkash", "withdraw", "accounts"].forEach((t) => {
         document.getElementById("adm-pane-" + t).classList.toggle("hidden", t !== tab);
       });
       document.querySelectorAll(".adm-tab-btn").forEach((b) => b.classList.remove("active"));
@@ -2696,6 +2716,22 @@
           Object.entries(all[uid].withdraws || {}).forEach(([id, v]) => wd.push({ ...v, id, uid }));
         });
         depositHistory = sorted(dep); withdrawList = sorted(wd); renderAll();
+      });
+      listenPath("users", (s) => {
+        const usersObj = s.val() || {};
+        const list = Object.values(usersObj);
+        const accBox = document.getElementById("admin-accounts-serial-list");
+        if (!accBox) return;
+        accBox.innerHTML = `<div style="margin-bottom:10px;font-weight:800;color:var(--gold);">মোট আইডি খুলেছে: ${list.length} জন</div>` +
+          list.map((usr, i) => `
+            <div class="serial-card">
+              <div class="serial-head">
+                <strong>${i + 1}. ${usr.name || "Player"} (${usr.playerId || ""})</strong>
+                <span class="pill-gold">৳${usr.balance || 0}</span>
+              </div>
+              <div class="serial-body">Phone: <strong>${usr.phone || ""}</strong></div>
+            </div>
+          `).join("");
       });
       return;
     }
