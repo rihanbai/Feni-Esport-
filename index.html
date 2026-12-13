@@ -487,20 +487,6 @@
       padding: 9px 10px;
     }
 
-    
-    .rank-item-tile, .custom-perk-box {
-      cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-    .rank-item-tile.highlighted, .custom-perk-box.highlighted {
-      transform: scale(1.06);
-      background: rgba(250, 204, 21, 0.22);
-      border-color: #facc15;
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
-      position: relative;
-      z-index: 2;
-    }
-
     .rank-item-tile span, .custom-perk-box span { display: block; color: #94a3b8; font-size: 11px; font-weight: 700; }
     .rank-item-tile strong { display: block; color: #34d399; font-size: 13.5px; margin-top: 2px; }
     .custom-perk-box strong { display: block; color: var(--gold); font-size: 13.5px; margin-top: 2px; }
@@ -1205,10 +1191,10 @@
             <span class="per-kill-pill" id="br-pp-kill">Per Kill: ১০ টাকা</span>
           </div>
           <div class="prize-ranks-grid">
-            <div class="rank-item-tile" onclick="this.classList.toggle('highlighted')"><span>Top 1</span><strong id="br-pp-t1">৫০০ টাকা</strong></div>
-            <div class="rank-item-tile" onclick="this.classList.toggle('highlighted')"><span>Top 2</span><strong id="br-pp-t2">৩০০ টাকা</strong></div>
-            <div class="rank-item-tile" onclick="this.classList.toggle('highlighted')"><span>Top 3</span><strong id="br-pp-t3">২০০ টাকা</strong></div>
-            <div class="rank-item-tile" onclick="this.classList.toggle('highlighted')"><span>Top 10</span><strong id="br-pp-t10">১০০ টাকা</strong></div>
+            <div class="rank-item-tile"><span>Top 1</span><strong id="br-pp-t1">৫০০ টাকা</strong></div>
+            <div class="rank-item-tile"><span>Top 2</span><strong id="br-pp-t2">৩০০ টাকা</strong></div>
+            <div class="rank-item-tile"><span>Top 3</span><strong id="br-pp-t3">২০০ টাকা</strong></div>
+            <div class="rank-item-tile"><span>Top 10</span><strong id="br-pp-t10">১০০ টাকা</strong></div>
           </div>
         </div>
 
@@ -1218,10 +1204,10 @@
             <span class="free-custom-pill">এন্ট্রি ০ টাকা</span>
           </div>
           <div class="custom-perk-grid">
-            <div class="custom-perk-box" onclick="this.classList.toggle('highlighted')"><span>Per Kill Bonus</span><strong id="fc-pp-kill">১০ টাকা</strong></div>
-            <div class="custom-perk-box" onclick="this.classList.toggle('highlighted')"><span>Team Leader Win</span><strong id="fc-pp-leader">৫০ টাকা</strong></div>
-            <div class="custom-perk-box" onclick="this.classList.toggle('highlighted')"><span>Top 1 (দুই দলের)</span><strong id="fc-pp-t1">১০০ টাকা</strong></div>
-            <div class="custom-perk-box" onclick="this.classList.toggle('highlighted')"><span>Top 2 (দুই দলের)</span><strong id="fc-pp-t2">৫০ টাকা</strong></div>
+            <div class="custom-perk-box"><span>Per Kill Bonus</span><strong id="fc-pp-kill">১০ টাকা</strong></div>
+            <div class="custom-perk-box"><span>Team Leader Win</span><strong id="fc-pp-leader">৫০ টাকা</strong></div>
+            <div class="custom-perk-box"><span>Top 1 (দুই দলের)</span><strong id="fc-pp-t1">১০০ টাকা</strong></div>
+            <div class="custom-perk-box"><span>Top 2 (দুই দলের)</span><strong id="fc-pp-t2">৫০ টাকা</strong></div>
           </div>
         </div>
 
@@ -1385,7 +1371,6 @@
           <button type="button" class="adm-tab-btn" id="tab-adm-join" onclick="switchAdminTab('join', this)">Join List</button>
           <button type="button" class="adm-tab-btn" id="tab-adm-bkash" onclick="switchAdminTab('bkash', this)">Deposit List</button>
           <button type="button" class="adm-tab-btn" id="tab-adm-withdraw" onclick="switchAdminTab('withdraw', this)">Withdraw List</button>
-          <button type="button" class="adm-tab-btn" id="tab-adm-accounts" onclick="switchAdminTab('accounts', this)">Account List</button>
         </div>
 
         <div id="adm-pane-set">
@@ -1492,10 +1477,6 @@
         <div id="adm-pane-withdraw" class="hidden">
           <div id="admin-withdraw-serial-list"></div>
         </div>
-
-        <div id="adm-pane-accounts" class="hidden">
-          <div id="admin-accounts-serial-list"></div>
-        </div>
       </div>
     </section>
 
@@ -1512,7 +1493,6 @@
 
   <script>
     const BKASH_NUMBER = "01881926589";
-    const ADMIN_PASS = "16378642";
 
     const GAME_CARD_IMAGES = {
       br: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=65",
@@ -1937,7 +1917,7 @@
         }
         secLoader.classList.remove("active");
         window.scrollTo({ top: 0, behavior: "instant" });
-      }, 90);
+      }, 450);
     }
 
     function renderRoomDisplay() {
@@ -2041,7 +2021,7 @@
       if (!m) return;
       const joinedCount = joinList.filter((j) => j.matchId === m.id).length;
       if (joinedCount >= m.maxPlayers) {
-        alert("এই ম্যাচের সিট পূর্ণ হয়ে গেছে!");
+        alert("This match is full!");
         return;
       }
       selectedMatchId = m.id;
@@ -2130,7 +2110,7 @@
 
       const joinedCount = joinList.filter((j) => j.matchId === m.id).length;
       if (joinedCount >= m.maxPlayers) {
-        alert("এই ম্যাচের সিট পূর্ণ হয়ে গেছে!");
+        alert("This match is full!");
         return;
       }
 
@@ -2158,7 +2138,7 @@
         pickedScreenshot = "";
         document.getElementById("f-ss-preview").style.display = "none";
         renderAll();
-        showQuickSuccessPopup("জয়েন সাকসেসফুল");
+        showQuickSuccessPopup("Joined successfully");
         setTimeout(() => {
           closeActionModal();
           navigateWithLoader("page-my-matches", null);
@@ -2304,7 +2284,7 @@
     }
 
     function switchAdminTab(tab, btn) {
-      ["set", "join", "bkash", "withdraw", "accounts"].forEach((t) => {
+      ["set", "join", "bkash", "withdraw"].forEach((t) => {
         document.getElementById("adm-pane-" + t).classList.toggle("hidden", t !== tab);
       });
       document.querySelectorAll(".adm-tab-btn").forEach((b) => b.classList.remove("active"));
@@ -2369,7 +2349,7 @@
       localStorage.setItem("feni_es_matches_v12", JSON.stringify(matchesList));
       renderAll();
       updateTimers();
-      showQuickSuccessPopup("সেভ সাকসেসফুল");
+      showQuickSuccessPopup("Matches saved successfully");
     }
 
     function clearAllMatchesAndJoins() {
@@ -2663,7 +2643,7 @@
     document.getElementById("au-btn").innerText = m === "register" ? "Create Account" : "Login";
   };
   const errMsg = (e) => ({
-    "auth/email-already-in-use": "This phone number is already registered",
+    "auth/email-already-in-use": "Already exists. This phone number is already registered",
     "auth/invalid-credential": "Wrong phone number or password",
     "auth/wrong-password": "Wrong phone number or password",
     "auth/user-not-found": "Wrong phone number or password",
@@ -2715,24 +2695,9 @@
           Object.entries(all[uid].deposits || {}).forEach(([id, v]) => dep.push({ ...v, id, uid }));
           Object.entries(all[uid].withdraws || {}).forEach(([id, v]) => wd.push({ ...v, id, uid }));
         });
-        depositHistory = sorted(dep); withdrawList = sorted(wd); renderAll();
+        window.__allDep = sorted(dep); window.__allWd = sorted(wd); depositHistory = window.__allDep.filter((x) => x.status === "Pending"); withdrawList = window.__allWd.filter((x) => x.status === "Pending"); renderAll();
       });
-      listenPath("users", (s) => {
-        const usersObj = s.val() || {};
-        const list = Object.values(usersObj);
-        const accBox = document.getElementById("admin-accounts-serial-list");
-        if (!accBox) return;
-        accBox.innerHTML = `<div style="margin-bottom:10px;font-weight:800;color:var(--gold);">মোট আইডি খুলেছে: ${list.length} জন</div>` +
-          list.map((usr, i) => `
-            <div class="serial-card">
-              <div class="serial-head">
-                <strong>${i + 1}. ${usr.name || "Player"} (${usr.playerId || ""})</strong>
-                <span class="pill-gold">৳${usr.balance || 0}</span>
-              </div>
-              <div class="serial-body">Phone: <strong>${usr.phone || ""}</strong></div>
-            </div>
-          `).join("");
-      });
+      listenPath("users", (s) => { window.__users = s.val() || {}; if (window.__adminRefresh) window.__adminRefresh(); });
       return;
     }
     adminMode = false;
@@ -2844,6 +2809,208 @@
   window.appLogout = () => auth.signOut().finally(() => location.reload());
   document.getElementById("drawer-panel").insertAdjacentHTML("beforeend",
     '<button type="button" class="drawer-btn" onclick="appLogout()">🚪 Logout</button>');
+})();
+</script>
+
+<!-- Upgrade: Admin hub, accounts, match names, room in My Match, auto-remove, fingerprint, 2 accounts -->
+<script>
+(() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = (id) => document.getElementById(id);
+  const num = (n) => "#" + n;
+  const phoneOf = () => (auth.currentUser && auth.currentUser.email ? auth.currentUser.email.split("@")[0] : "");
+  const isPlayer = () => auth.currentUser && auth.currentUser.email !== ADMIN_EMAIL;
+
+  // ---------- timing ----------
+  const OVER_MS = 3 * 3600 * 1000;
+  const over = (m) => parseLocalDt(m.startTime) + OVER_MS < Date.now();
+
+  // ---------- Admin hub (box grid) ----------
+  const hub = document.createElement("div");
+  hub.id = "adm-hub";
+  hub.style.cssText = "display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;";
+  const items = [["set", "➕", "Create Match"], ["join", "🎮", "Joined List"], ["bkash", "💰", "Add Money"], ["withdraw", "🏧", "Withdraw"], ["accounts", "👥", "Accounts"], ["info", "📊", "Main Info"]];
+  hub.innerHTML = items.map(([k, i, t]) => `<div class="choice-square-box" id="hub-${k}" onclick="switchAdminTab('${k}')" style="padding:14px 8px;"><div style="font-size:24px;">${i}</div><div class="choice-box-title" style="font-size:14.5px;">${t}</div><div class="choice-box-meta" id="hub-c-${k}">&nbsp;</div></div>`).join("");
+  const tabs = document.querySelector("#page-admin .admin-tabs");
+  tabs.style.display = "none";
+  tabs.before(hub);
+  ["accounts", "info"].forEach((k) => {
+    const d = document.createElement("div");
+    d.id = "adm-pane-" + k; d.className = "hidden";
+    $("adm-pane-withdraw").after(d);
+  });
+  switchAdminTab = function (tab) {
+    document.querySelectorAll('[id^="adm-pane-"]').forEach((p) => p.classList.toggle("hidden", p.id !== "adm-pane-" + tab));
+    items.forEach(([k]) => { $("hub-" + k).style.borderColor = k === tab ? "var(--gold)" : ""; });
+  };
+  switchAdminTab("set");
+
+  let openAcct = null;
+  window.showAcct = (uid) => { openAcct = openAcct === uid ? null : uid; adminExtra(); };
+  function adminExtra() {
+    const dep = window.__allDep || [], wd = window.__allWd || [], U = window.__users || {};
+    const users = Object.entries(U).map(([uid, v]) => ({ uid, ...v })).sort((a, b) => String(a.playerId).localeCompare(String(b.playerId)));
+    const pend = (a) => a.filter((x) => x.status === "Pending").length;
+    $("hub-c-join").innerText = joinList.length + " joined";
+    $("hub-c-bkash").innerText = pend(dep) + " pending";
+    $("hub-c-withdraw").innerText = pend(wd) + " pending";
+    $("hub-c-accounts").innerText = users.length + " players";
+    $("hub-c-info").innerText = "Money & stats";
+    $("adm-pane-accounts").innerHTML = users.length
+      ? `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">${users.map((u, i) => `<div class="choice-square-box" style="padding:10px 4px;${openAcct === u.uid ? "border-color:var(--gold);" : ""}" onclick="showAcct('${esc(u.uid)}')"><div class="choice-box-title" style="font-size:15px;">${i + 1}</div></div>`).join("")}</div>` +
+        (openAcct && U[openAcct] ? (() => { const u = U[openAcct]; return `<div class="serial-card" style="margin-top:12px;"><div class="serial-head"><strong>${esc(u.name)}</strong><span class="pill-gold">${esc(u.playerId)}</span></div><div class="serial-body">Phone: <strong>${esc(u.phone)}</strong><br />Balance: <strong>৳${Number(u.balance) || 0}</strong><br />Joined: ${esc(new Date(u.createdAt || 0).toLocaleDateString("en-GB"))}</div></div>`; })() : `<p style="color:var(--muted);font-size:13px;margin-top:10px;">কোনো নম্বরে ট্যাপ করলে বিস্তারিত দেখা যাবে।</p>`)
+      : `<p style="color:var(--muted);font-size:13.5px;">No accounts yet.</p>`;
+    const sum = (a, s) => a.filter((x) => x.status === s).reduce((t, x) => t + Number(x.amount || 0), 0);
+    const bal = users.reduce((t, u) => t + (Number(u.balance) || 0), 0);
+    const all = [...dep.map((x) => ({ ...x, t: "Deposit" })), ...wd.map((x) => ({ ...x, t: "Withdraw" }))].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
+    $("adm-pane-info").innerHTML = `<div class="pm-info-grid">
+      <div class="pm-info-cell"><span>Total Deposit</span><strong>৳${sum(dep, "Success")}</strong></div>
+      <div class="pm-info-cell"><span>Total Withdraw</span><strong>৳${sum(wd, "Success")}</strong></div>
+      <div class="pm-info-cell"><span>Players</span><strong>${users.length}</strong></div>
+      <div class="pm-info-cell"><span>Players' Balance</span><strong>৳${bal}</strong></div></div>
+      <div class="sub-section-title" style="margin-top:14px;">Recent transactions</div>` +
+      (all.length ? all.map((x) => `<div class="serial-card"><div class="serial-head"><strong>${x.t} • ৳${Number(x.amount) || 0}</strong><span class="pill-gold">${esc(x.status)}</span></div><div class="serial-body">${esc(x.playerName)}<br />${esc(x.time)}</div></div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No transactions yet.</p>`);
+  }
+  window.__adminRefresh = adminExtra;
+
+  // ---------- renderAll: auto-remove finished matches + admin extras ----------
+  let mLoaded = false;
+  cloud.ref("matches").on("value", () => { mLoaded = true; renderAll(); });
+  const _ra = renderAll;
+  renderAll = function () {
+    const live = matchesList.filter((m) => !over(m));
+    if (live.length !== matchesList.length) {
+      matchesList = live;
+      if (mLoaded && auth.currentUser && auth.currentUser.email === ADMIN_EMAIL) localStorage.setItem("feni_es_matches_v12", JSON.stringify(matchesList));
+    }
+    _ra();
+    adminExtra();
+  };
+
+  // ---------- Match names ----------
+  const f = document.createElement("div");
+  f.className = "compact-field";
+  f.innerHTML = '<label>Match Name (optional)</label><input type="text" id="adm-match-name" placeholder="e.g. Night Battle" />';
+  $("adm-match-qty").closest(".compact-field").after(f);
+  const _abm = addBatchMatches;
+  addBatchMatches = function () {
+    const before = new Set(matchesList.map((m) => m.id));
+    _abm();
+    const nm = $("adm-match-name").value.trim();
+    if (!nm) return;
+    const fresh = matchesList.filter((m) => !before.has(m.id));
+    fresh.forEach((m, i) => { m.name = fresh.length > 1 ? nm + " " + num(i + 1) : nm; });
+    localStorage.setItem("feni_es_matches_v12", JSON.stringify(matchesList));
+    renderAll();
+  };
+  const _gt = getMatchDisplayTitle;
+  getMatchDisplayTitle = (m, c) => (m && m.name ? m.name : _gt(m, c));
+  const _rcl = renderCategoryList;
+  renderCategoryList = function () {
+    _rcl();
+    document.querySelectorAll(".premium-match-card").forEach((card) => {
+      const id = ((card.getAttribute("onclick") || "").match(/'([^']+)'/) || [])[1];
+      const m = matchesList.find((x) => x.id === id);
+      const el = card.querySelector(".pm-match-name");
+      if (m && m.name && el) el.innerText = m.name;
+    });
+  };
+
+  // ---------- Room ID in My Matches ----------
+  const _rmm = renderMyMatchesPage;
+  renderMyMatchesPage = function () {
+    _rmm();
+    const box = $("my-matches-page-list");
+    if (joinList.length && (roomCfg.roomId || roomCfg.roomPass)) {
+      box.insertAdjacentHTML("afterbegin", `<div class="room-box-card"><strong style="color:var(--gold);">🔑 Room ID & Password</strong><div class="live-room-val" style="margin-top:8px;">Room ID: ${esc(roomCfg.roomId || "—")}</div><div class="live-room-val">Password: ${esc(roomCfg.roomPass || "—")}</div></div>`);
+    }
+  };
+
+  // ---------- Slower, smoother page loader feel ----------
+  // (page switch delay is set in the main script)
+
+  // ---------- Fingerprint (device biometric, WebAuthn) ----------
+  const bioKey = (p) => "feni_bio_" + p;
+  const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
+  const bioSupported = () => !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+  async function bioEnroll(phone, name) {
+    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: "FENI ESPORTS" }, user: { id: rnd(16), name: phone, displayName: name || phone }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 } });
+    localStorage.setItem(bioKey(phone), b64(c.rawId));
+  }
+  async function bioCheck(phone) {
+    const id = localStorage.getItem(bioKey(phone));
+    if (!id) return true;
+    await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: unb64(id) }], userVerification: "required", timeout: 60000 } });
+    return true;
+  }
+  // checkbox on register form
+  const bw = document.createElement("label");
+  bw.id = "au-bio-wrap";
+  bw.style.cssText = "display:none;margin-top:12px;font-size:13px;color:#e2e8f0;font-weight:700;";
+  bw.innerHTML = '<input type="checkbox" id="au-bio" style="width:auto;margin-right:8px;" />👆 Enable fingerprint lock (recommended)';
+  $("au-pass").closest(".compact-field").after(bw);
+  const _am = authMode;
+  authMode = (m) => { _am(m); bw.style.display = m === "register" && bioSupported() ? "block" : "none"; };
+  const _as = authSubmit;
+  authSubmit = async function () {
+    const phone = $("au-phone").value.trim();
+    const reg = $("au-t-reg").classList.contains("active");
+    const saved = JSON.parse(localStorage.getItem("feni_accts") || "[]");
+    if (!saved.includes(phone) && saved.length >= 2) return showQuickSuccessPopup("Maximum 2 accounts allowed on this device");
+    if (reg && $("au-bio").checked && bioSupported() && /^01[3-9]\d{8}$/.test(phone)) {
+      try { await bioEnroll(phone, $("au-name").value.trim()); } catch (e) { showQuickSuccessPopup("Fingerprint setup failed. You can continue without it"); }
+    }
+    return _as();
+  };
+  // lock screen on app open + save accounts on this device
+  const lock = document.createElement("div");
+  lock.style.cssText = "position:fixed;inset:0;z-index:9100;background:#05070d;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;";
+  lock.innerHTML = '<div style="font-size:64px;">👆</div><h3 style="color:var(--gold);margin:10px 0 4px;">FENI ESPORTS</h3><p style="color:#cbd5e1;font-size:13.5px;">Unlock with your fingerprint</p><button type="button" class="btn-gold" id="lock-btn" style="max-width:260px;">Unlock</button><button type="button" class="admin-top-btn" style="margin-top:14px;" onclick="appLogout()">Logout</button>';
+  document.body.appendChild(lock);
+  async function tryUnlock() {
+    try { await bioCheck(phoneOf()); sessionStorage.setItem("feni_unlocked", phoneOf()); lock.style.display = "none"; }
+    catch (e) { showQuickSuccessPopup("Fingerprint failed. Try again"); }
+  }
+  $("lock-btn").onclick = tryUnlock;
+  auth.onAuthStateChanged((u) => {
+    if (!u || u.email === ADMIN_EMAIL) { lock.style.display = "none"; if (!u && localStorage.getItem("feni_next")) { $("au-phone").value = localStorage.getItem("feni_next"); localStorage.removeItem("feni_next"); } return; }
+    const p = phoneOf();
+    const saved = JSON.parse(localStorage.getItem("feni_accts") || "[]");
+    if (!saved.includes(p) && saved.length < 2) localStorage.setItem("feni_accts", JSON.stringify([...saved, p]));
+    if (localStorage.getItem(bioKey(p)) && sessionStorage.getItem("feni_unlocked") !== p) { lock.style.display = "flex"; tryUnlock(); }
+  });
+  // withdraw needs fingerprint
+  const _sw = submitWithdrawPopup;
+  submitWithdrawPopup = async function () {
+    if (isPlayer() && localStorage.getItem(bioKey(phoneOf()))) {
+      try { await bioCheck(phoneOf()); } catch (e) { return showQuickSuccessPopup("Fingerprint failed. Withdraw cancelled"); }
+    }
+    return _sw();
+  };
+  // switch / add account (max 2 per device)
+  window.switchAcct = () => {
+    const saved = JSON.parse(localStorage.getItem("feni_accts") || "[]");
+    const box = $("action-modal-box");
+    box.innerHTML = '<h3 style="margin:0 0 10px;color:var(--gold);">Switch Account</h3>' +
+      saved.map((p) => `<button type="button" class="drawer-btn" onclick="goAcct('${esc(p)}')">📱 ${esc(p)}</button>`).join("") +
+      (saved.length < 2 ? '<button type="button" class="drawer-btn" onclick="goAcct(\'\')">➕ Add Account</button>' : "") +
+      '<button type="button" class="btn-gold" onclick="closeActionModal()">Close</button>';
+    $("action-loading-modal").classList.add("active");
+    closeDrawer();
+  };
+  window.goAcct = (p) => { closeActionModal(); if (p) localStorage.setItem("feni_next", p); auth.signOut(); };
+  $("drawer-panel").insertAdjacentHTML("beforeend", '<button type="button" class="drawer-btn" onclick="switchAcct()">👥 Switch / Add Account</button>');
+
+  // ---------- Serial # next to name ----------
+  const _sp2 = syncProfileUI;
+  syncProfileUI = function () {
+    _sp2();
+    const pid = $("prof-pid"), nm = $("prof-display-name");
+    const m = pid && /FE-0*(\d+)/.exec(pid.innerText);
+    if (m && nm && !/#\d+$/.test(nm.innerText)) nm.innerText = nm.innerText + " " + num(m[1]);
+  };
 })();
 </script>
 
