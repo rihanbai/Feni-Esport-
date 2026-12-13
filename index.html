@@ -1018,6 +1018,30 @@
     .three-nav-btn.active { color: var(--gold); background: rgba(251, 191, 36, 0.16); }
 
     .footer-credit { text-align: center; margin-top: 16px; font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    /* Tournament category card image manager */
+    .card-image-manager {
+      margin: 4px 0 16px; padding: 14px;
+      border: 1px solid rgba(251,191,36,.24); border-radius: 16px;
+      background: linear-gradient(145deg, rgba(17,24,39,.96), rgba(8,13,25,.96));
+    }
+    .card-image-manager h3 { margin: 0 0 5px; color: var(--gold); font-size: 16px; }
+    .card-image-manager .manager-note { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .card-image-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+    .card-image-item { min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 13px; background: rgba(255,255,255,.035); padding: 8px; }
+    .card-image-item img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; background: #111827; }
+    .card-image-item strong { display:block; margin:8px 0 7px; color:#f8fafc; font-size:13px; }
+    .card-image-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .card-image-actions button, .card-image-actions label {
+      display:inline-flex; align-items:center; justify-content:center; gap:5px;
+      min-height:32px; padding:6px 9px; border:1px solid rgba(251,191,36,.35);
+      border-radius:8px; background:rgba(251,191,36,.12); color:#fde68a;
+      font-size:11px; font-weight:800; cursor:pointer;
+    }
+    .card-image-actions .reset-card-image { color:#cbd5e1; border-color:rgba(255,255,255,.15); background:rgba(255,255,255,.06); }
+    .card-image-status { min-height:15px; margin-top:5px; color:#86efac; font-size:10.5px; }
+    @media (max-width:360px) { .card-image-grid { grid-template-columns:1fr; } .game-photo-card { min-height:132px; } .spaced-boxes-grid { gap:9px; } }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -1374,6 +1398,37 @@
         </div>
 
         <div id="adm-pane-set">
+
+          <div class="card-image-manager">
+            <h3>🖼️ Tournament Card Images</h3>
+            <p class="manager-note">প্রতিটি কার্ডের ছবি আলাদাভাবে Upload করুন। ছবি এই ডিভাইসের ব্রাউজারে সেভ থাকবে এবং Home page-এ সঙ্গে সঙ্গে দেখা যাবে। 16:9 Landscape ছবি সবচেয়ে ভালো দেখাবে।</p>
+            <div class="card-image-grid">
+              <div class="card-image-item">
+                <img id="preview-card-br" src="br.jpg" alt="BR Rank preview" />
+                <strong>BR Rank</strong>
+                <div class="card-image-actions"><label for="upload-card-br">＋ ছবি দিন</label><input class="hidden" type="file" id="upload-card-br" accept="image/*" onchange="uploadTournamentCardImage('br', event)" /><button type="button" class="reset-card-image" onclick="resetTournamentCardImage('br')">Reset</button></div>
+                <div class="card-image-status" id="status-card-br"></div>
+              </div>
+              <div class="card-image-item">
+                <img id="preview-card-cs" src="cs.jpg" alt="CS Rank preview" />
+                <strong>CS Rank 4 VS 4</strong>
+                <div class="card-image-actions"><label for="upload-card-cs">＋ ছবি দিন</label><input class="hidden" type="file" id="upload-card-cs" accept="image/*" onchange="uploadTournamentCardImage('cs', event)" /><button type="button" class="reset-card-image" onclick="resetTournamentCardImage('cs')">Reset</button></div>
+                <div class="card-image-status" id="status-card-cs"></div>
+              </div>
+              <div class="card-image-item">
+                <img id="preview-card-lw" src="lonewolf.jpg" alt="Lone Wolf preview" />
+                <strong>Lone Wolf</strong>
+                <div class="card-image-actions"><label for="upload-card-lw">＋ ছবি দিন</label><input class="hidden" type="file" id="upload-card-lw" accept="image/*" onchange="uploadTournamentCardImage('lw', event)" /><button type="button" class="reset-card-image" onclick="resetTournamentCardImage('lw')">Reset</button></div>
+                <div class="card-image-status" id="status-card-lw"></div>
+              </div>
+              <div class="card-image-item">
+                <img id="preview-card-fc" src="free-custom.jpg" alt="Free Custom preview" />
+                <strong>Free Giveaway Custom</strong>
+                <div class="card-image-actions"><label for="upload-card-fc">＋ ছবি দিন</label><input class="hidden" type="file" id="upload-card-fc" accept="image/*" onchange="uploadTournamentCardImage('fc', event)" /><button type="button" class="reset-card-image" onclick="resetTournamentCardImage('fc')">Reset</button></div>
+                <div class="card-image-status" id="status-card-fc"></div>
+              </div>
+            </div>
+          </div>
           <div class="four-box-grid">
             <div class="compact-field"><label>Room ID</label><input type="text" id="adm-room-id" placeholder="Room ID লিখুন" /></div>
             <div class="compact-field"><label>Password</label><input type="text" id="adm-room-pass" placeholder="Password লিখুন" /></div>
@@ -1495,11 +1550,79 @@
     const BKASH_NUMBER = "01881926589";
 
     const GAME_CARD_IMAGES = {
-      br: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=65",
-      cs: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=65",
-      lw: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=800&q=65",
-      fc: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=800&q=65"
+      br: "br.jpg",
+      cs: "cs.jpg",
+      lw: "lonewolf.jpg",
+      fc: "free-custom.jpg"
     };
+    const CARD_IMAGE_STORAGE_KEY = "feni_es_tournament_card_images_v1";
+    let tournamentCardImages = safeLoadJson(CARD_IMAGE_STORAGE_KEY, {});
+
+    function getTournamentCardImage(key) {
+      return tournamentCardImages[key] || GAME_CARD_IMAGES[key];
+    }
+
+    function saveTournamentCardImages() {
+      try {
+        localStorage.setItem(CARD_IMAGE_STORAGE_KEY, JSON.stringify(tournamentCardImages));
+        return true;
+      } catch (err) {
+        alert("ছবিটি সেভ করা যায়নি। অন্য ছোট ছবি ব্যবহার করুন বা ব্রাউজারের কিছু জায়গা খালি করুন।");
+        return false;
+      }
+    }
+
+    function compressTournamentImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith("image/")) return reject(new Error("Invalid image"));
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1200 / img.width, 800 / img.height);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(objectUrl);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Image load failed")); };
+        img.src = objectUrl;
+      });
+    }
+
+    async function uploadTournamentCardImage(key, event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("status-card-" + key);
+      if (status) status.textContent = "ছবি প্রস্তুত হচ্ছে…";
+      try {
+        const dataUrl = await compressTournamentImage(file);
+        const previous = tournamentCardImages[key];
+        tournamentCardImages[key] = dataUrl;
+        if (!saveTournamentCardImages()) {
+          if (previous) tournamentCardImages[key] = previous;
+          else delete tournamentCardImages[key];
+          if (status) status.textContent = "সেভ হয়নি";
+          return;
+        }
+        applyCardImages();
+        if (status) status.textContent = "সেভ হয়েছে ✓";
+      } catch (err) {
+        if (status) status.textContent = "ছবি যোগ করা যায়নি";
+        alert("এই ছবিটি খোলা যায়নি। JPG বা PNG ছবি দিয়ে আবার চেষ্টা করুন।");
+      } finally {
+        if (event && event.target) event.target.value = "";
+      }
+    }
+
+    function resetTournamentCardImage(key) {
+      delete tournamentCardImages[key];
+      if (!saveTournamentCardImages()) return;
+      applyCardImages();
+      const status = document.getElementById("status-card-" + key);
+      if (status) status.textContent = "ডিফল্ট ছবি ফিরেছে ✓";
+    }
 
     const BANGLA_ORDINALS = [
       "প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ", "পঞ্চম",
@@ -1587,15 +1710,13 @@
     ]);
 
     function applyCardImages() {
-      const map = {
-        "card-bg-br": GAME_CARD_IMAGES.br,
-        "card-bg-cs": GAME_CARD_IMAGES.cs,
-        "card-bg-lw": GAME_CARD_IMAGES.lw,
-        "card-bg-fc": GAME_CARD_IMAGES.fc
-      };
-      Object.entries(map).forEach(([id, url]) => {
+      const map = { br: "card-bg-br", cs: "card-bg-cs", lw: "card-bg-lw", fc: "card-bg-fc" };
+      Object.entries(map).forEach(([key, id]) => {
+        const url = getTournamentCardImage(key);
         const el = document.getElementById(id);
+        const preview = document.getElementById("preview-card-" + key);
         if (el && url) el.style.backgroundImage = `url('${url}')`;
+        if (preview && url) preview.src = url;
       });
     }
 
@@ -1951,10 +2072,10 @@
     }
 
     function getCategoryBgUrl(cat) {
-      if (cat === "CS Rank") return GAME_CARD_IMAGES.cs;
-      if (cat === "Lone Wolf") return GAME_CARD_IMAGES.lw;
-      if (cat === "Free Custom Match") return GAME_CARD_IMAGES.fc;
-      return GAME_CARD_IMAGES.br;
+      if (cat === "CS Rank") return getTournamentCardImage("cs");
+      if (cat === "Lone Wolf") return getTournamentCardImage("lw");
+      if (cat === "Free Custom Match") return getTournamentCardImage("fc");
+      return getTournamentCardImage("br");
     }
 
     function renderCategoryList() {
