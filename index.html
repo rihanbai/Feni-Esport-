@@ -3014,5 +3014,158 @@
 })();
 </script>
 
+<!-- Upgrade 2: Kill/Win history, Giveaway, long-press highlight, admin match edit, results review -->
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const T = (m) => showQuickSuccessPopup(m);
+  const st = document.createElement("style");
+  st.textContent = ".pm-hold{transform:scale(1.05)!important;border-color:#fbbf24!important;box-shadow:0 0 0 2px rgba(251,191,36,.55),0 14px 34px rgba(251,191,36,.3)!important;position:relative;z-index:5;transition:transform .15s}.hs-tab{padding:9px 4px;border-radius:10px;border:1px solid var(--border);background:var(--card-2);color:#f8fafc;font-weight:800;font-size:13px}.hs-tab.on{background:var(--gold);color:#080b12}";
+  document.head.appendChild(st);
+
+  // ---------- Giveaway strip (12th of every month) ----------
+  const gv = document.createElement("div");
+  gv.className = "matches-found-banner";
+  $("page-home").prepend(gv);
+  function gvTick() {
+    const n = new Date();
+    let d = new Date(n.getFullYear(), n.getMonth(), 12, 23, 59, 0);
+    if (d < n) d = new Date(n.getFullYear(), n.getMonth() + 1, 12, 23, 59, 0);
+    gv.innerHTML = n.getDate() === 12 ? "🎁 আজ Giveaway! Free Custom Match এ অংশ নিন" : "🎁 Giveaway: প্রতি মাসের ১২ তারিখ • " + Math.ceil((d - n) / 864e5) + " দিন বাকি";
+  }
+  gvTick(); setInterval(gvTick, 60000);
+
+  // ---------- Long-press highlight on match cards ----------
+  const list = $("category-matches-list");
+  let tm = null, held = false;
+  list.addEventListener("pointerdown", (e) => {
+    const c = e.target.closest(".premium-match-card");
+    if (!c) return;
+    held = false;
+    tm = setTimeout(() => { held = true; c.classList.add("pm-hold"); }, 400);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => list.addEventListener(ev, () => {
+    clearTimeout(tm);
+    setTimeout(() => document.querySelectorAll(".pm-hold").forEach((x) => x.classList.remove("pm-hold")), 900);
+  }));
+  list.addEventListener("click", (e) => { if (held) { e.stopPropagation(); e.preventDefault(); held = false; } }, true);
+  list.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // ---------- Admin: Matches (update / remove) + Results review ----------
+  const hub = $("adm-hub");
+  [["matches", "✏️", "Matches"], ["results", "🏆", "Results"]].forEach(([k, i, t]) => {
+    hub.insertAdjacentHTML("beforeend", `<div class="choice-square-box" id="hub-${k}" onclick="switchAdminTab('${k}')" style="padding:14px 8px;"><div style="font-size:24px;">${i}</div><div class="choice-box-title" style="font-size:14.5px;">${t}</div><div class="choice-box-meta" id="hub-c-${k}">&nbsp;</div></div>`);
+    const d = document.createElement("div");
+    d.id = "adm-pane-" + k; d.className = "hidden";
+    $("adm-pane-info").after(d);
+  });
+  const _sat = switchAdminTab;
+  switchAdminTab = function (tab) {
+    _sat(tab);
+    ["matches", "results"].forEach((k) => { $("hub-" + k).style.borderColor = k === tab ? "var(--gold)" : ""; });
+  };
+  window.saveMatch = (id) => {
+    const m = matchesList.find((x) => x.id === id);
+    if (!m) return;
+    m.name = $("mn-" + id).value.trim();
+    if ($("mt-" + id).value) m.startTime = $("mt-" + id).value;
+    localStorage.setItem("feni_es_matches_v12", JSON.stringify(matchesList));
+    renderAll(); T("Match updated successfully");
+  };
+  window.delMatch = (id) => {
+    if (!confirm("Remove this match?")) return;
+    matchesList = matchesList.filter((x) => x.id !== id);
+    localStorage.setItem("feni_es_matches_v12", JSON.stringify(matchesList));
+    renderAll(); T("Match removed");
+  };
+  let my = [], allR = [];
+  function adminPanes() {
+    const mp = $("adm-pane-matches");
+    if (!mp.contains(document.activeElement)) {
+      const L = getSortedMatches();
+      mp.innerHTML = L.length ? L.map((m) => `<div class="serial-card"><div class="serial-head"><strong>${esc(m.category)}</strong><span class="pill-gold">${esc(m.entryFee)}</span></div><div class="serial-body"><input id="mn-${esc(m.id)}" value="${esc(m.name || "")}" placeholder="Match name" /><input type="datetime-local" id="mt-${esc(m.id)}" value="${esc(m.startTime)}" style="margin-top:6px;" /><button type="button" class="btn-gold" onclick="saveMatch('${esc(m.id)}')">Update</button><button type="button" class="btn-danger" onclick="delMatch('${esc(m.id)}')">Remove</button></div></div>`).join("") : '<p style="color:var(--muted);font-size:13.5px;">No matches.</p>';
+    }
+    $("hub-c-matches").innerText = matchesList.length + " live";
+    const U = window.__users || {};
+    const P = allR.filter((r) => r.status === "Pending");
+    $("hub-c-results").innerText = P.length + " pending";
+    $("adm-pane-results").innerHTML = P.length ? P.map((r) => {
+      const u = U[r.uid] || {};
+      const img = String(r.shot || "").startsWith("data:image/") ? `<img src="${r.shot}" class="admin-ss-img" style="max-height:220px;" />` : "";
+      return `<div class="serial-card"><div class="serial-head"><strong>${esc(r.type)}${r.type === "Kill" ? " • " + (Number(r.kills) || 0) : ""}</strong><span class="pill-gold">${esc(u.playerId || "")}</span></div><div class="serial-body">${esc(u.name || r.playerName)} • ${esc(r.match)}<br />${esc(r.time)}${img}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn-gold" onclick="resAct('${esc(r.uid)}','${esc(r.id)}','Approved')">Approve</button><button type="button" class="btn-danger" onclick="resAct('${esc(r.uid)}','${esc(r.id)}','Rejected')">Reject</button></div></div>`;
+    }).join("") : '<p style="color:var(--muted);font-size:13.5px;">No pending results.</p>';
+  }
+  window.resAct = (uid, id, to) => {
+    cloud.ref("results/" + uid + "/" + id + "/status").transaction((c) => (c === "Pending" ? to : undefined))
+      .then((r) => T(r.committed ? "Result " + to.toLowerCase() : "Already processed")).catch(() => T("Action failed"));
+  };
+  const _ar = window.__adminRefresh;
+  window.__adminRefresh = () => { _ar(); adminPanes(); };
+
+  // ---------- Player: Kill / Win history + submit result ----------
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;z-index:9050;background:#05070d;overflow:auto;padding:16px 14px 40px;display:none;";
+  document.body.appendChild(ov);
+  let tab = "Kill", open = false, form = false;
+  const isTop = (r) => /^Top/.test(r.type);
+  function renderHist() {
+    const ok = my.filter((r) => r.status === "Approved");
+    const kills = ok.reduce((t, r) => t + (Number(r.kills) || 0), 0);
+    const rows = my.filter((r) => (tab === "Kill" ? r.type === "Kill" : tab === "Win" ? r.type === "Win" : isTop(r)));
+    const opts = [...new Set(joinList.map((j) => j.category + " • " + j.matchTitle))].map((o) => `<option value="${esc(o)}">`).join("");
+    ov.innerHTML = `<div style="max-width:520px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h2 style="margin:0;color:var(--gold);font-size:18px;">📜 My History</h2><button type="button" class="admin-top-btn" onclick="closeHistory()">⬅ Back</button></div>
+      <div class="profile-stats-row" style="grid-template-columns:repeat(3,1fr);gap:8px;"><div class="stat-box-item"><strong>${kills}</strong><span>Kills</span></div><div class="stat-box-item"><strong>${ok.filter((r) => r.type === "Win").length}</strong><span>Wins</span></div><div class="stat-box-item"><strong>${ok.filter(isTop).length}</strong><span>Top finishes</span></div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">${["Kill", "Win", "Top"].map((t) => `<button type="button" class="hs-tab ${tab === t ? "on" : ""}" onclick="histTab('${t}')">${t === "Top" ? "Top 1-10" : t + " History"}</button>`).join("")}</div>
+      <button type="button" class="btn-join" style="margin:0 0 12px;" onclick="histForm()">+ Submit Result (Screenshot)</button>
+      ${form ? `<div class="card" style="padding:14px;"><div class="compact-field"><label>Result type</label><select id="rs-type">${["Kill", "Win", "Top 1", "Top 2", "Top 3", "Top 5", "Top 10"].map((o) => `<option>${o}</option>`).join("")}</select></div>
+        <div class="compact-field" style="margin-top:8px;"><label>Match</label><input id="rs-match" list="rs-list" placeholder="Select or type match" /><datalist id="rs-list">${opts}</datalist></div>
+        <div class="compact-field" style="margin-top:8px;"><label>Kills (for Kill result)</label><input type="number" id="rs-kills" min="0" value="0" /></div>
+        <div class="compact-field" style="margin-top:8px;"><label>Screenshot *</label><input type="file" id="rs-file" accept="image/*" /></div>
+        <button type="button" class="btn-gold" onclick="submitRes()">Submit</button></div>` : ""}
+      ${rows.length ? rows.map((r) => `<div class="serial-card"><div class="serial-head"><strong>${esc(r.type)}${r.type === "Kill" ? " • " + (Number(r.kills) || 0) : ""}</strong><span class="${r.status === "Approved" ? "pill-gold" : "pill-bkash"}">${esc(r.status)}</span></div><div class="serial-body">${esc(r.match)}<br />${esc(r.time)}</div></div>`).join("") : '<p style="color:var(--muted);text-align:center;font-size:13.5px;">No records yet.</p>'}</div>`;
+  }
+  window.openHistory = () => { closeDrawer(); open = true; ov.style.display = "block"; renderHist(); };
+  window.closeHistory = () => { open = false; form = false; ov.style.display = "none"; };
+  window.histTab = (t) => { tab = t; renderHist(); };
+  window.histForm = () => { form = !form; renderHist(); };
+  const shrink = (file) => new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => { const s = Math.min(1, 800 / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = im.width * s; c.height = im.height * s; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); res(c.toDataURL("image/jpeg", 0.55)); };
+    im.onerror = rej; im.src = URL.createObjectURL(file);
+  });
+  window.submitRes = async () => {
+    const type = $("rs-type").value, match = $("rs-match").value.trim(), kills = Number($("rs-kills").value) || 0, f = $("rs-file").files[0];
+    if (!match) return T("Enter match name");
+    if (type === "Kill" && kills < 1) return T("Enter your kills");
+    if (!f) return T("Upload a screenshot");
+    const me = auth.currentUser;
+    try {
+      const shot = await shrink(f);
+      await cloud.ref("results/" + me.uid + "/res-" + Date.now()).set({ type, match, kills, shot, status: "Pending", playerName: me.email.split("@")[0], time: new Date().toLocaleString("en-GB"), ts: Date.now() });
+      form = false; renderHist(); T("Result submitted successfully");
+    } catch (e) { T("Submit failed. Try again"); }
+  };
+  let unsub = [];
+  auth.onAuthStateChanged((u) => {
+    unsub.forEach((f) => f()); unsub = []; my = []; allR = [];
+    if (!u) { closeHistory(); return; }
+    const admin = u.email === ADMIN_EMAIL;
+    const r = cloud.ref(admin ? "results" : "results/" + u.uid);
+    const cb = r.on("value", (s) => {
+      const v = s.val() || {};
+      if (admin) { Object.keys(v).forEach((uid) => Object.entries(v[uid]).forEach(([id, x]) => allR.push({ ...x, id, uid }))); allR.sort((a, b) => b.ts - a.ts); }
+      else { my = Object.entries(v).map(([id, x]) => ({ ...x, id })).sort((a, b) => b.ts - a.ts); }
+      if (window.__adminRefresh) __adminRefresh();
+      if (open && !form) renderHist();
+    }, (e) => console.error(e));
+    unsub.push(() => r.off("value", cb));
+  });
+  $("drawer-panel").insertAdjacentHTML("beforeend",
+    '<button type="button" class="drawer-btn" onclick="openHistory()">📜 Kill / Win History</button><button type="button" class="drawer-btn" onclick="location.reload()">🔄 Refresh</button>');
+})();
+</script>
+
 </body>
 </html>
